@@ -1,0 +1,1 @@
+- [Long tasks OK](long-tasks-ok.md) — take multi-hour proofs when a complete sketch makes success likely

@@ -1,0 +1,12 @@
+diff --git a/lean/PEqualNP/Defs.lean b/lean/PEqualNP/Defs.lean
+index 75624e34..0a6c66ad 100644
+--- a/lean/PEqualNP/Defs.lean
++++ b/lean/PEqualNP/Defs.lean
+@@ -79,7 +79,6 @@ import PEqualNP.Defs.SharedBlockCost
+ import PEqualNP.Defs.ReadTwo
+ import PEqualNP.Defs.LratEncoding
+ import PEqualNP.Defs.Core
+-import PEqualNP.Defs.PointTypes
+ 
+ /-!
+ # The definitions root
