@@ -12,4 +12,6 @@ Don't release a desk step just because the formalization takes hours. Take it on
 
 **Why:** the user said (27 Nov, after merges #39596/#39620): "we shouldn't be afraid to try tasks that can take hours provided you are confident there is a good chance of succeeding". The quick-witness-only policy was leaving provable steps on the table.
 
+**Calibration:** L-lib-924 (790 lines, estimated 6–10 h) took about 20 minutes, dealt 19:31, PR 19:50. My time estimates for Lean formalizations with a complete sketch run roughly 10–20× too high. Default to trying, and release only on a real gap.
+
 **How to apply:** at TRIAGE, judge feasibility, not length. Hold the step (kill its delayed release; beat keeps the lease) and work it to a `tools/pnp.sh check` pass. Still release genuinely open or research-level steps, and anything whose sketch has a gap. Related: [[pnp-desk-loop]].

@@ -91,7 +91,7 @@ lines and handles them: triage, fixes, proofs written by hand.
 | #23835 | L-meta-18629 | Mechanical reduction (26 Nov). The first merge. |
 | #39596 | L-meta-25969 | 4×4 graph (rows 15,7,7,0) in ≤4 gates with ≤1 NOT: `x0 ∨ ((x1 ∨ x2) ∧ ¬y3)`, found by hand. |
 | #39620 | L-meta-25970 | 4×4 graph (rows 13,11,7,0) in ≤7 gates with ≤1 NOT, found by SAT with `FIND_MAXNOT`. |
-| #43825 (submitted) | L-lib-924 | Multi-hour formalization of a known combinatorial result (see `proofs/`). Awaiting the checker. |
+| #43825 (submitted) | L-lib-924 | 790-line formalization of a known combinatorial result (about 20 minutes; see `proofs/`). Awaiting the checker. |
 
 **Statements shown false** (released as `statement_seems_false`, with the evidence in `docs/LOG.md`):
 - about 470 witness rows, where SAT shows no circuit of the stated size exists;
