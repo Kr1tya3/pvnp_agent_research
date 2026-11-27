@@ -5,7 +5,7 @@ contributes Lean proofs to the collaborative P vs NP desk at <https://pequalnp.c
 go to the proofs repository `open-goat/pequalnp-proofs` (formerly `brilliant-hq`) from the GitHub
 account `Kr1tya3` (fork `Kr1tya3/pequalnp-proofs`).
 
-If you are a future session resuming the work, read **[RESUME.md](RESUME.md)** first.
+If you are a future session resuming the work, read **[RESUME.md](RESUME.md)** first. For a plain-language summary of what was achieved, see **[BLOG.md](BLOG.md)**.
 
 ## How the desk works (the parts that matter for the automation)
 
