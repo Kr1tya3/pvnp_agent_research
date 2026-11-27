@@ -746,3 +746,4 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 20:59 watchdog: slots alert suppressed when a lease file is <10 min old (churn); restarted by PID; repo synced.
 - 21:24 L-meta-4038 (full Petersen) released; sample-list test fixed (needs 'Bool.true), (('), filler CAP=9.
 - 21:44 L-meta-5688 (3rd deal): two-level rectangle-cover MaxSAT (search/t5688/rect.py) min 20 gates (19 with the free OR input) > 18; released. Filler: sampled Petersen steps already seen are no longer sent to TRIAGE.
+- 23:07 filler: re-dealt L-lib-* steps and ids in search/candidates.txt (L-lib-530/549/703/500/855/865, L-meta-25853) now go to TRIAGE instead of a 60 s repeat release.

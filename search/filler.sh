@@ -62,6 +62,8 @@ PY
             echo "$(date -u +%H:%M) AUTO $id: False-side row, release in 2 min" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *)
             lvl=$(python3 -c "import json;d=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'));print(d.get('lease',{}).get('terms',{}).get('level') or d['gap'].get('level'))" 2>/dev/null)
+            case "$id" in L-lib-*) wasseen="";; esac   # library steps: always triage, even when re-dealt
+            grep -qxF "$id" /home/ubuntu/pnp_hard/search/candidates.txt 2>/dev/null && wasseen=""
             if [ -n "$neg" ]; then dl=3500; elif [ -n "$rep" ]; then dl=420; elif [ -n "$wasseen" ]; then dl=60
             else dl=1500; echo "$(date -u +%H:%M) TRIAGE $id level=$lvl :: $(echo "$title" | cut -c12-200)" >> /home/ubuntu/pnp_hard/search/filler.log; fi
             rr=missing_lemma; [ -z "$rep" ] && [ -n "$wasseen" ] && rr=other
