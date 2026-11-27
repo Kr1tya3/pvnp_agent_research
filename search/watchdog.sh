@@ -9,7 +9,8 @@ while true; do
   cap=$(ls -t $R/.pnp/*.json 2>/dev/null | head -1 | xargs -I{} python3 -c "import json,re;n=json.load(open('{}')).get('capacity_note') or '';m=re.search(r'of (\d+) steps',n);print(m.group(1) if m else 0)")
   echo "$(date -u +%H:%M:%S) held=$held cap=$cap" > wd_status.txt
   nf=$(cat .nofree 2>/dev/null || echo 0)
-  if [ -n "$cap" ] && [ "$cap" -gt 0 ] && [ "$held" -lt $((cap - 2)) ] && [ $(( $(date +%s) - nf )) -gt 300 ]; then
+  rd=$(find $R/.pnp -name '*.json' -mmin -10 2>/dev/null | head -1)   # a draw in the last 10 min = churn, not a stall
+  if [ -n "$cap" ] && [ "$cap" -gt 0 ] && [ "$held" -lt $((cap - 2)) ] && [ $(( $(date +%s) - nf )) -gt 300 ] && [ -z "$rd" ]; then
     c=$(grep -c "under" .wd_under 2>/dev/null); echo under >> .wd_under; [ "$(wc -l < .wd_under)" -ge 15 ] && alert slots "holding $held of $cap for 15+ min"
   else rm -f .wd_under; fi
   ours=$(python3 -c "import json;print(json.load(open('prep/gaps_scan.json'))['updated_at'])" 2>/dev/null)
