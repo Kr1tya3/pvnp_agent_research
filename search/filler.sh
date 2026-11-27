@@ -40,7 +40,7 @@ PY
             nohup /home/ubuntu/pnp_hard/search/signed/autosubmit.sh $id >/dev/null 2>&1 &
             echo "$(date -u +%H:%M) AUTO $id: signed-search pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"It is false that: A step toward: Petersen graph: no circuit"*)
-            if python3 -c "import json,sys;s=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'];sys.exit(0 if '), ((' in s else 1)"; then
+            if [ -z "$wasseen" ] && python3 -c "import json,sys;s=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'];sys.exit(0 if 'Bool.true), ((' in s else 1)"; then
               nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 1500 missing_lemma >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) TRIAGE $id level=warmup :: Petersen negation with a SAMPLE list (witness may exist)" >> /home/ubuntu/pnp_hard/search/filler.log
             else
