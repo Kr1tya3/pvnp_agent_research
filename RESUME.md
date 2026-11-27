@@ -69,8 +69,8 @@ A Monitor lasts 30 minutes, so re-arm it when it expires.
 
 ## Where the work stood at the time of writing (27 Nov 2026, about 19:45 UTC)
 
-- **Merged:** #23835, #39596, #39620.
-- **L-lib-924: done.** Submitted as PR #43825 (27 Nov, 19:50 UTC); the full proof is in `proofs/L_lib_924.lean`, about 790 lines. It took about 20 minutes, against an estimate of 6–10 hours, so effort estimates run far too high. Check the verdict on the PR.
+- **Merged:** #23835, #39596, #39620, #43825.
+- **L-lib-924: done.** Merged as PR #43825 (submitted 27 Nov, 19:50 UTC); the full proof is in `proofs/L_lib_924.lean`, about 790 lines. It took about 20 minutes, against an estimate of 6–10 hours, so effort estimates run far too high. Check the verdict on the PR.
 - **Automation running at the end:**
   - witness forms `MON`, `FULL`, `TWOLIT(M)`, `NOTQ`, including row-list graphs;
   - the ¬RepSizeAtMost refutation;
