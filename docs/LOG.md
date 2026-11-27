@@ -736,3 +736,5 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 19:14 TRIAGE L-pcx-392 (∀ polynomial counting circuits): released.
 - 19:20 TRIAGE L-pcx-353 (∀ reusable completion circuits): released.
 - 19:30 USER: OK to take multi-hour tasks when success odds are good (complete sketch, Mathlib-supported, no research gap). Triage policy changed accordingly.
+- 19:44 Persisted pipeline to https://github.com/Kr1tya3/pvnp_agent_research (master): search/ code, tools, docs (HANDOFF/INSTRUCTIONS/LOG/join), memory, README (architecture+achievements), RESUME (rebuild+resume guide), wip L-lib-924 (parts A–C compile).
+- 19:50 SUBMITTED L-lib-924 (multi-hour formalization, ~790 lines: path matchings = Fibonacci, block product bijection, fiberwise sum, matchings ≤ v! via involutions, Cassini, digit-extraction induction) https://github.com/open-goat/pequalnp-proofs/pull/43825

@@ -70,15 +70,7 @@ A Monitor lasts 30 minutes, so re-arm it when it expires.
 ## Where the work stood at the time of writing (27 Nov 2026, about 19:45 UTC)
 
 - **Merged:** #23835, #39596, #39620.
-- **In progress: L-lib-924.** It was held (lease live until the server died); re-draw it if the desk deals it again. The statement is "one matching count after attaching even paths recovers every matching-size coefficient". It was verified numerically (`wip/L_lib_924_check.py`). `wip/L_lib_924_parts_A_B_C.lean` compiles and proves:
-  - (A) non-consecutive subsets of `range n` number `fib (n+2)`, or `fib (n+1)` if they avoid 0; the even Cassini identity;
-  - (B) the product count over blocks;
-  - (C) the fibre bijection, giving **part 1** (`part1`).
-
-  Still to do:
-  - **part 2:** `card_eq_sum_card_fiberwise` over `T ↦ E.filter (lift · ∈ T)`, then group by `S.card`, with `2·|S| ≤ v`;
-  - **part 3:** a bound #matchings ≤ v!, by injecting each matching into an involution `Perm (Fin v)`. With `freeTail² ≡ 1 (mod wholePath)` (from Cassini), prove by induction on the round that `q k = Σ_{r ≤ d−k} m r · a^{2r} · b^{2(d−k−r)}`. Note that `v − 2r = v % 2 + 2(d−r)`;
-  - **the final theorem:** unfold the statement's `let`s, then use `convert` to match `bigF`, `IsMatch` and `lift` (the `Decidable` instances may differ).
+- **L-lib-924: done.** Submitted as PR #43825 (27 Nov, about 20:10 UTC); the full proof is in `proofs/L_lib_924.lean`, about 790 lines. It was the first multi-hour formalization. Check the verdict on the PR.
 - **Automation running at the end:**
   - witness forms `MON`, `FULL`, `TWOLIT(M)`, `NOTQ`, including row-list graphs;
   - the ¬RepSizeAtMost refutation;

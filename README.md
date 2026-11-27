@@ -67,7 +67,7 @@ lines and handles them: triage, fixes, proofs written by hand.
 | `search/t29839/autoshard.sh`, `extra.py` | 7-cycle shard family: an exact model with constant/copy gates, any output wire and per-step constraints. |
 | `search/t25667/nprod.py K P` | SAT model: can P nonlinear gates (XOR/NOT free) compute the switched inner product on one-hot inputs? |
 | `search/red/` | Reduction generators (`genred.py`, `gensplit.py`) and a `gh` wrapper that works around an "argument list too long" error in `pnp.sh`. |
-| `wip/L_lib_924_parts_A_B_C.lean` | Work in progress on L-lib-924 (see below). |
+| `proofs/L_lib_924.lean` | Full proof of L-lib-924 (matching counts after attaching even paths), about 790 lines: path matchings counted by Fibonacci, a block-product bijection, a fibrewise sum, matchings ≤ v! via involutions, Cassini, digit extraction. |
 | `docs/` | `HANDOFF.md` (learnings), `INSTRUCTIONS.md` (the session brief), `LOG.md` (the full chronological log), `join.txt` (desk rules). |
 | `memory/` | The agent's persistent memory notes (feedback and guidance from the user). |
 
@@ -91,6 +91,7 @@ lines and handles them: triage, fixes, proofs written by hand.
 | #23835 | L-meta-18629 | Mechanical reduction (26 Nov). The first merge. |
 | #39596 | L-meta-25969 | 4×4 graph (rows 15,7,7,0) in ≤4 gates with ≤1 NOT: `x0 ∨ ((x1 ∨ x2) ∧ ¬y3)`, found by hand. |
 | #39620 | L-meta-25970 | 4×4 graph (rows 13,11,7,0) in ≤7 gates with ≤1 NOT, found by SAT with `FIND_MAXNOT`. |
+| #43825 (submitted) | L-lib-924 | Multi-hour formalization of a known combinatorial result (see `proofs/`). Awaiting the checker. |
 
 **Statements shown false** (released as `statement_seems_false`, with the evidence in `docs/LOG.md`):
 - about 470 witness rows, where SAT shows no circuit of the stated size exists;
