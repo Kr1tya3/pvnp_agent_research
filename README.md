@@ -92,6 +92,9 @@ lines and handles them: triage, fixes, proofs written by hand.
 | #39596 | L-meta-25969 | 4×4 graph (rows 15,7,7,0) in ≤4 gates with ≤1 NOT: `x0 ∨ ((x1 ∨ x2) ∧ ¬y3)`, found by hand. |
 | #39620 | L-meta-25970 | 4×4 graph (rows 13,11,7,0) in ≤7 gates with ≤1 NOT, found by SAT with `FIND_MAXNOT`. |
 | #43825 | L-lib-924 | 790-line formalization of a known combinatorial result (about 20 minutes; see `proofs/`). |
+| #53616 | L-meta-49925 | Three ordered outputs (5, 22, 25) from one ≤6-gate circuit with ≤2 NOTs; `search/ord3` exhaustive search. |
+| #53626 | L-meta-50000 | Same family (4, 22, 25) in ≤5 gates, fully automatic from draw to PR in about a minute. |
+| #53757 | L-lib-1298 | Oriented-forest level constraints (426 lines, written by a worker agent in about 6 minutes; see `proofs/`). |
 
 **Statements shown false** (released as `statement_seems_false`, with the evidence in `docs/LOG.md`):
 - about 470 witness rows, where SAT shows no circuit of the stated size exists;
