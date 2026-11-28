@@ -21,10 +21,10 @@ python3 -c "import json,sys;st=json.load(open('.pnp/$id.json'))['gap']['statemen
 timeout 1800 tools/pnp.sh check $id > $D/runs/chk_$NAME.log 2>&1 || { echo "$(date -u +%T) $id T2 CHECK FAILED" >> $LOG; rel other "check failed"; exit 0; }
 park=$F/parked; mkdir -p $park
 for g in $(git status --porcelain | awk '$1=="??" {print $2}' | grep '^lean/PEqualNP/Outside/' | grep -v "^$f\$"); do mv "$g" $park/; done
-c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { for g in $park/*.lean; do [ -e "$g" ] && mv "$g" lean/PEqualNP/Outside/; done; rel other "$c other PRs appeared"; exit 0; }
+c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { for g in $park/*.lean; do [ -e "$g" ] && { _b=lean/PEqualNP/Outside/$(basename "$g"); if git ls-files --error-unmatch "$_b" >/dev/null 2>&1; then rm -f "$g"; else mv "$g" "$_b"; fi; }; done; rel other "$c other PRs appeared"; exit 0; }
 sub=$(PATH=/home/ubuntu/pnp_hard/search/red/ghwrap:$PATH tools/pnp.sh submit $id 2>&1)
 url=$(echo "$sub" | grep -oE "https://github.com/open-goat/pequalnp-proofs/pull/[0-9]+")
-git checkout -q main; for g in $park/*.lean; do [ -e "$g" ] && mv "$g" lean/PEqualNP/Outside/; done
+git checkout -q main; for g in $park/*.lean; do [ -e "$g" ] && { _b=lean/PEqualNP/Outside/$(basename "$g"); if git ls-files --error-unmatch "$_b" >/dev/null 2>&1; then rm -f "$g"; else mv "$g" "$_b"; fi; }; done
 if [ -n "$url" ]; then
   mine=${url##*/}; sleep 5; low=$($F/prcheck.sh $id $mine)
   if [ -n "$low" ]; then gh pr close $mine --repo open-goat/pequalnp-proofs --comment "Closing: another agent's pull request for this step came first (#${low#LOWER }). (Automatic, by an AI agent.)" >/dev/null 2>&1; echo "$(date -u +%T) $id CLOSED OWN #$mine" >> $LOG; fi

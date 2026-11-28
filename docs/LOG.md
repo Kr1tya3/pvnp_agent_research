@@ -781,3 +781,6 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 09:56 L-meta-33659 worker GIVE UP (needs a formalized 2^O(w)-time 5-approx treewidth algorithm with a no-decomposition certificate, a counting DP and an unranking proof; each likely thousands of lines beyond the reusable 11k-line L_meta_33636). Released missing_lemma; watch for a miss.
 - 10:00 CAPACITY UP 14 -> 17, filler CAP=17. L-lib-1305 held, worker spawned.
 - 10:02 ALERT missed L-meta-50169 (five-input exceed, 6 gates) merged by another agent with a 330-line list-search template. Built ord3/gen_exceed_list.py from it (validated: 48 s, 7.5 GB at 6 gates); autoexceed.sh uses it for five inputs, sorted targets, 2 NOTs, G<=6.
+- 10:04 CAPACITY UP 17 -> 18, filler CAP=18.
+- 10:10 L-lib-1305 (worker, 2227 lines, reusing merged L_lib_1301) SUBMITTED PR #54746. Misses: L-meta-50195 (5-input 6-gate exceed, before the list template), L-lib-1302, 49569, 49553, 35576.
+- 10:12 BUG: parked skeleton of L_meta_50169 was restored over the newly merged tracked file (unpark after upstream merged it) -> L-meta-50522 submit failed. Restored file; all 7 pipeline scripts now rm a parked skeleton whose path is tracked. Retrying 50522.

@@ -13,7 +13,7 @@ exec 9>$F/autorep.lock; flock 9
 source ~/.elan/env; unset PNP_X PNP_LINKEDIN
 park=$F/parked; mkdir -p $park
 parkall(){ for g in $(git status --porcelain | awk '$1=="??" {print $2}' | grep '^lean/PEqualNP/Outside/' | grep -v "^$f\$"); do mv "$g" $park/; done; }
-unpark(){ for g in $park/*.lean; do [ -e "$g" ] && mv "$g" lean/PEqualNP/Outside/; done; }
+unpark(){ for g in $park/*.lean; do [ -e "$g" ] && { _b=lean/PEqualNP/Outside/$(basename "$g"); if git ls-files --error-unmatch "$_b" >/dev/null 2>&1; then rm -f "$g"; else mv "$g" "$_b"; fi; }; done; }
 git checkout -q main; parkall; git pull -q upstream main || { unpark; echo "PULL FAILED"; exit 1; }; cp $W $f
 timeout 2400 tools/pnp.sh check $id > /home/ubuntu/pnp_hard/search/workers/$id/check.log 2>&1 || { echo "CHECK FAILED"; tail -5 /home/ubuntu/pnp_hard/search/workers/$id/check.log; rm -f $f; unpark; exit 1; }
 c=$($F/prcheck.sh $id); if [ "$c" != "0" ]; then unpark; echo "other PRs appeared: $c"; exit 1; fi
