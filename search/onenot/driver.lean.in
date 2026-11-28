@@ -1,0 +1,58 @@
+open PEqualNP.Outside.@NAME@
+def emit (s : String) : IO Unit := do
+  IO.FS.withFile @LOG@ .append (fun h => h.putStrLn s)
+  IO.println s
+def tmB (f : Unit → Bool) : IO (Bool × Nat) := do
+  let t0 ← IO.monoNanosNow
+  let r ← IO.lazyPure f
+  let t1 ← IO.monoNanosNow
+  return (r, (t1 - t0) / 1000000)
+def resid (tag : String) (Q : List (ℕ × ℕ)) (z K t : ℕ) : IO Unit := do
+  let (r, ms) ← tmB (fun _ => chk [] Q z K t 0 1)
+  emit s!"BASE {tag} {z} {t} {r} {ms}"
+  for i in List.range MM do
+    let (r, ms) ← tmB (fun _ => chk [] Q z K t (2 ^ i) 0)
+    emit s!"RES {tag} {z} {t} {i} {r} {ms}"
+def tsplit (tag : String) (Q : List (ℕ × ℕ)) (z K : ℕ) (thr : ℕ) : IO Unit := do
+  for t in [0, 1] do
+    let (r, ms) ← tmB (fun _ => chk [] Q z K t FF 1)
+    emit s!"T {tag} {z} {t} {r} {ms}"
+    if ms ≥ thr then resid tag Q z K t
+def level (caps : List (ℕ × ℕ)) (prev : List (ℕ × ℕ)) (zs : List ℕ) (tag : String) (heavy split : ℕ) : IO (List (ℕ × ℕ)) := do
+  let mut out : List (ℕ × ℕ) := []
+  for z in zs do
+    let Q := pr prev z
+    let base := Q.foldl (fun a e => max a e.2) 0
+    let cap := ((caps.find? (fun e => e.1 == z)).map (·.2)).getD 15
+    let mut L := base
+    let mut ms := 0
+    let mut go := true
+    while go do
+      if L ≥ min cap 15 then
+        go := false
+      else
+        let (r, t) ← tmB (fun _ => okE [] Q (z, L + 1))
+        emit s!"TRY {tag} {z} {L + 1} {r} {t}"
+        if r then
+          L := L + 1
+          ms := t
+        else
+          go := false
+    emit s!"RT {tag} {z} {L} {ms}"
+    if ms ≥ heavy && L > base then tsplit tag Q z (L - 1) split
+    out := out ++ [(z, L)]
+  return out
+def runLevels (caps : List (ℕ × ℕ)) (z3 z2 z1 : List ℕ) (heavy split : ℕ) : IO Unit := do
+  let r3 ← level caps [] z3 @Q3@ heavy split
+  let r2 ← level caps r3 z2 @Q2@ heavy split
+  let _ ← level caps (r2 ++ r3) z1 @Q1@ heavy split
+  emit s!"LEVELSDONE"
+def runRoot (rt : List (ℕ × ℕ)) (K split : ℕ) : IO Unit := do
+  let (r, ms) ← tmB (fun _ => okT [] rt 0 K [0, 1])
+  emit s!"ROOTOK {K} {r} {ms}"
+  if r then
+    let (r, ms) ← tmB (fun _ => chk [] rt 0 K 1 FF 1)
+    emit s!"PROOT {K} {r} {ms}"
+    if !r && ms ≥ split then resid @QP@ rt 0 K 1
+  emit s!"ROOTDONE"
+@MAIN@

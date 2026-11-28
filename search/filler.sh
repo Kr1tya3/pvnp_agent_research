@@ -7,7 +7,7 @@ while true; do
   if [ "$n" -lt "$CAP" ]; then
     i=$((i+1)); if [ $((i % 2)) -eq 0 ]; then QS=("--level solid --kind prove" "" "--level solid"); else QS=("" "--level solid --kind prove" "--level solid"); fi   # no --level warmup: warmup negations are never proved by anyone (0 of 256)
     for q in "${QS[@]}"; do
-      out=$(tools/pnp.sh next --another $q 2>&1)
+      out=$(flock /home/ubuntu/pnp_hard/search/find/autorep.lock tools/pnp.sh next --another $q 2>&1)   # never draw (writes a skeleton) while a pipeline is submitting
       id=$(echo "$out" | grep -oE '^(STEP|UNIT) +L-[a-z]+-[0-9]+' | awk '{print $2}')
       echo "$out" | grep -qiE "(no step|no unit) is free" && date +%s > /home/ubuntu/pnp_hard/search/.nofree
       if [ -n "$id" ] && ps -eo args | grep -q "^bash /home/ubuntu/pnp_hard/search/beat.sh $id\$"; then
@@ -45,7 +45,7 @@ PY
           *"Table 2: for the monotone six-input f with table"*)
             # at most 2 Table 2 rows in the pipeline at once (each compile ~6 GB), release the rest
             t2=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/table2/autot2.sh")
-            if [ "$t2" -lt 1 ]; then nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >/dev/null 2>&1 &
+            if [ -f /home/ubuntu/pnp_hard/search/table2/T2_ON ] && [ "$t2" -lt 1 ]; then   # T2_ON: re-enable once gen_t2b (13-gate template) is wired in nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: Table 2 row, certificate pipeline (table2/autot2.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
             else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: Table 2 row, pipeline busy ($t2), release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
@@ -66,6 +66,13 @@ PY
             if [ -n "$gw" ]; then nohup /home/ubuntu/pnp_hard/search/t29839/autoshard.sh $id $gw >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: 7-cycle shard ($gw), exact search started" >> /home/ubuntu/pnp_hard/search/filler.log; fi
             nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 1400 missing_lemma >/dev/null 2>&1 & ;;
+          *"At fan-in two, one NOT gate saves nothing on edges "*)
+            # one at a time (generation up to ~90 min, compile up to 13 GB); otherwise release
+            on=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh")
+            if [ "$on" -lt 1 ]; then nohup /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh $id >/dev/null 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: one-NOT-saves-nothing generator (onenot/autoonenot.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
+            else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: one-NOT pipeline busy, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
           *"It is false that: A step toward: Graphs with no cycle shorter than 5"*|*"It is false that: A step toward: Cubic piece"*|*"It is false that: A step toward: Graphs without a 4-cycle: every circuit"*|*"It is false that: A step toward: The whole open case with a cleaner hypothesis"*|*"It is false that: A step toward: Conjecture: circuits of AND and OR gates for the edge function of a graph with no cycle shorter than 5"*|*"It is false that: A step toward: On graphs with no triangle and no 4-cycle, some least"*|*"It is false that: A step toward: 4-cycle-free bipartite incidence"*|*"one NOT gate saves nothing on edges"*|*"Can one NOT gate shorten edge detection"*|*"7-cycle edges, 10 fan-in-2 AND/OR/NOT gates: no circuit"*|*"Fano plane: "*|*"lane of order 3"*|*"rder 3 plane"*|*"rder-3 plane"*|*"plane of order 4"*|*"plane of order q"*|*"graph G11"*)
             lvl=$(python3 -c "import json;d=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'));print(d.get('lease',{}).get('terms',{}).get('level') or d['gap'].get('level'))" 2>/dev/null)
             dl=90; [ "$lvl" = hard ] || [ "$lvl" = open ] && dl=1260
