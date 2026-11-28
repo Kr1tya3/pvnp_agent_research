@@ -36,6 +36,9 @@ PY
         neg=$(python3 /home/ubuntu/pnp_hard/search/find/parse_rep.py --neg "$(python3 -c "import json;print(json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'])")" 2>/dev/null)
         [ -n "$neg" ] && { nohup /home/ubuntu/pnp_hard/search/neg/autoneg.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: NEG representation step ($neg), refutation pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log; }
         case "$title" in
+          *"Three ordered outputs "*" fit "*" gates with at most "*" NOTs"*)
+            nohup /home/ubuntu/pnp_hard/search/ord3/autoord3.sh $id >/dev/null 2>&1 &
+            echo "$(date -u +%H:%M) AUTO $id: ordered-outputs witness, exhaustive search (ord3)" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"Table 2: for the monotone six-input f with table"*)
             # hold up to 5 Table 2 rows for the new certificate generator (search/table2), release the rest
             t2=0; for b in $(ps -eo args | awk '$1=="bash" && $2=="/home/ubuntu/pnp_hard/search/beat.sh" {print $3}'); do grep -q "Table 2: for the monotone" /home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$b.json 2>/dev/null && t2=$((t2+1)); done
