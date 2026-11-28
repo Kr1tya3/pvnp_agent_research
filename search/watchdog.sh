@@ -25,6 +25,21 @@ sys.path.insert(0, '/home/ubuntu/pnp_hard/search/find'); from parse_rep import p
 R = '/home/ubuntu/pnp_hard/pequalnp-proofs'
 out = subprocess.run(['git', '-C', R, 'log', 'upstream/main', '--since=30 minutes ago', '--name-only', '--format='], capture_output=True, text=True).stdout.split()
 files = [f for f in set(out) if re.match(r'lean/PEqualNP/Outside/L_meta_\d+\.lean$', f)]
+# missed: merged by someone else although the desk dealt it to us (and we released it)
+import os
+drawn = set(re.findall(r'DRAWN (L-[a-z]+-\d+)', open('/home/ubuntu/pnp_hard/search/filler.log').read()))
+seenf = '/home/ubuntu/pnp_hard/search/.missed_seen'
+seen = set(open(seenf).read().split()) if os.path.exists(seenf) else set()
+for f in set(out):
+    m = re.match(r'lean/PEqualNP/Outside/(L)_([a-z]+)_(\d+)\.lean$', f)
+    if not m: continue
+    sid = f'L-{m.group(2)}-{m.group(3)}'
+    if sid in drawn and sid not in seen:
+        auth = subprocess.run(['git', '-C', R, 'log', 'upstream/main', '-1', '--format=%an', '--', f], capture_output=True, text=True).stdout.strip()
+        if auth != 'Kr1tya3':
+            print(time.strftime('%H:%M', time.gmtime()), 'ALERT missed:', sid, 'was dealt to us, now merged by', auth)
+        seen.add(sid)
+open(seenf, 'w').write(' '.join(sorted(seen)))
 shapes = {}
 for f in files:
     src = subprocess.run(['git', '-C', R, 'show', 'upstream/main:' + f], capture_output=True, text=True).stdout

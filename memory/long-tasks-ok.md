@@ -14,4 +14,6 @@ Don't release a desk step just because the formalization takes hours. Take it on
 
 **Calibration:** L-lib-924 (790 lines, estimated 6–10 h) took about 20 minutes, dealt 19:31, PR 19:50. My time estimates for Lean formalizations with a complete sketch run roughly 10–20× too high. Default to trying, and release only on a real gap.
 
+**Audit (28 Nov):** about 108 steps the desk dealt us were later merged by others. Real misses were steps I called research-level: L-lib-549 (174 lines, merged 1 h after our release), L-lib-703 (185 lines), L-lib-530 (234 lines), and L-meta-25483, L-lib-821, L-lib-1184 and L-meta-27231 at 1–3k lines. Default to ATTEMPTING library steps and any step with a complete sketch; "general theorem" is not a reason to release. The watchdog now raises `ALERT missed:` when that happens.
+
 **How to apply:** at TRIAGE, judge feasibility, not length. Hold the step (kill its delayed release; beat keeps the lease) and work it to a `tools/pnp.sh check` pass. Still release genuinely open or research-level steps, and anything whose sketch has a gap. Related: [[pnp-desk-loop]].
