@@ -787,3 +787,5 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 10:13 L-meta-25652 FALSE: its witness inequality is the negation of the merged L_meta_25645 (PR #39097) bound; released statement_seems_false.
 - 10:14 Table 2 autot2 yield 0/3 (no <=10-gate witness); cut to 1 concurrent. L-meta-50320 PR #54809 (ord3).
 - 10:15 MERGED #54300 #54327 #54363 #54548 (13 total). L-lib-1095 (worker, 679 lines) SUBMITTED PR #54847. Table 2: 0/5 yield, autot2 now 1 at a time.
+- 10:20 RACE: filler skeleton (L_meta_50851) appeared between park and submit -> 51368 submit failed. All pipelines now re-park right before submit. Retrying 51368.
+- 10:21 Misses: Table 2 44516, 44824, 45062, 45588 (one agent, new 4423-line template; 45062 witness 13 gates, beyond our gen_t2); one-NOT 49551; ord3 50217 (stalled behind the 25 GB compile). Spawned worker to build table2/gen_t2b.py from L_meta_45062.
