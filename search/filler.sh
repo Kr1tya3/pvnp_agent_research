@@ -36,16 +36,16 @@ PY
         neg=$(python3 /home/ubuntu/pnp_hard/search/find/parse_rep.py --neg "$(python3 -c "import json;print(json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'])")" 2>/dev/null)
         [ -n "$neg" ] && { nohup /home/ubuntu/pnp_hard/search/neg/autoneg.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: NEG representation step ($neg), refutation pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log; }
         case "$title" in
-          *"Three ordered outputs "*" exceed "*" gates at a "*"-NOT limit"*)
+          *"hree ordered outputs "*" exceed "*" gates at a "*"-NOT limit"*)
             nohup /home/ubuntu/pnp_hard/search/ord3/autoexceed.sh $id >/dev/null 2>&1 &
             echo "$(date -u +%H:%M) AUTO $id: ordered-outputs lower bound (ord3 exceed)" >> /home/ubuntu/pnp_hard/search/filler.log ;;
-          *"Three ordered outputs "*" fit "*" gates with at most "*" NOTs"*)
+          *"hree ordered outputs "*" fit "*" gates with at most "*" NOTs"*)
             nohup /home/ubuntu/pnp_hard/search/ord3/autoord3.sh $id >/dev/null 2>&1 &
             echo "$(date -u +%H:%M) AUTO $id: ordered-outputs witness, exhaustive search (ord3)" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"Table 2: for the monotone six-input f with table"*)
             # at most 2 Table 2 rows in the pipeline at once (each compile ~6 GB), release the rest
             t2=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/table2/autot2.sh")
-            if [ "$t2" -lt 2 ]; then nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >/dev/null 2>&1 &
+            if [ "$t2" -lt 1 ]; then nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: Table 2 row, certificate pipeline (table2/autot2.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
             else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: Table 2 row, pipeline busy ($t2), release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;

@@ -784,3 +784,6 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 10:04 CAPACITY UP 17 -> 18, filler CAP=18.
 - 10:10 L-lib-1305 (worker, 2227 lines, reusing merged L_lib_1301) SUBMITTED PR #54746. Misses: L-meta-50195 (5-input 6-gate exceed, before the list template), L-lib-1302, 49569, 49553, 35576.
 - 10:12 BUG: parked skeleton of L_meta_50169 was restored over the newly merged tracked file (unpark after upstream merged it) -> L-meta-50522 submit failed. Restored file; all 7 pipeline scripts now rm a parked skeleton whose path is tracked. Retrying 50522.
+- 10:13 L-meta-25652 FALSE: its witness inequality is the negation of the merged L_meta_25645 (PR #39097) bound; released statement_seems_false.
+- 10:14 Table 2 autot2 yield 0/3 (no <=10-gate witness); cut to 1 concurrent. L-meta-50320 PR #54809 (ord3).
+- 10:15 MERGED #54300 #54327 #54363 #54548 (13 total). L-lib-1095 (worker, 679 lines) SUBMITTED PR #54847. Table 2: 0/5 yield, autot2 now 1 at a time.

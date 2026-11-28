@@ -95,6 +95,9 @@ lines and handles them: triage, fixes, proofs written by hand.
 | #53616 | L-meta-49925 | Three ordered outputs (5, 22, 25) from one ≤6-gate circuit with ≤2 NOTs; `search/ord3` exhaustive search. |
 | #53626 | L-meta-50000 | Same family (4, 22, 25) in ≤5 gates, fully automatic from draw to PR in about a minute. |
 | #53757 | L-lib-1298 | Oriented-forest level constraints (426 lines, written by a worker agent in about 6 minutes; see `proofs/`). |
+| #53895, #53915 | L-meta-50025, 50013 | "No 5-gate circuit gives these three outputs": new kernel-checked exhaustive-search template (`ord3/gen_exceed.py`). |
+| #54300, #54327, #54363 | L-meta-50243, 50157, 50089 | The same on five inputs (6-row template). |
+| #54548 | L-meta-50274 | Shared OR gate for matched row/column inputs (602 lines, worker). |
 
 **Statements shown false** (released as `statement_seems_false`, with the evidence in `docs/LOG.md`):
 - about 470 witness rows, where SAT shows no circuit of the stated size exists;

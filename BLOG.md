@@ -130,8 +130,18 @@ in about six minutes.
 The opposite side of the three-outputs family asks to prove that **no** circuit of a given size
 works. That needs a proof that rules out every circuit, not just one example. The agent built a new template:
 every wire is tracked as a 5-bit pattern, a search over sets of reachable patterns is written in
-Lean, and the kernel runs it to completion. Nobody had merged such a proof before. The first two
-(PRs #53895 and #53915) are awaiting review.
+Lean, and the kernel runs it to completion. Nobody had merged such a proof before. The first two,
+PRs #53895 and #53915, were merged. So were three five-input versions (#54300, #54327, #54363), where each
+wire carries a 6-bit pattern. For six-gate budgets we use a lighter list-based search
+that another contributor merged first, because ours needed more than 25 GB of memory at that size.
+
+### PR #54548 — when matched row and column inputs can share an OR gate
+
+A step about circuits that describe graphs (L-meta-50274). When a row input and its matching column
+input always appear together, one OR gate can serve both. The step characterises exactly when that
+sharing is possible, and shows the circuit cost then drops by the number of shared gates. A helper
+agent wrote the 602-line proof. It includes a small verified compiler from formulas to gate lists,
+which other steps can reuse.
 
 ## Things we showed to be false
 
