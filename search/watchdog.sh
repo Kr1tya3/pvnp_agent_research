@@ -33,6 +33,7 @@ for f in files:
     st = ' '.join(m.group(1).split())
     while st.startswith('(') and st.endswith(')'): st = st[1:-1].strip()
     if parse(st) or parse_neg(st) or parse_notq(st): continue
+    if st.startswith('∀ s : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => Nat.testBit'): continue   # Table 2 rows: signed/autosubmit.sh handles them if dealt (desk does not deal them to us)
     if not (st.startswith('∃') or 'HasCircuitSize' in st[:60] or 'RepSizeAtMost' in st[:70]): continue
     key = re.sub(r'\d+', 'N', st)[:90]
     shapes.setdefault(key, []).append(f.split('_')[-1][:-5])
