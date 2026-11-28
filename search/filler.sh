@@ -69,7 +69,7 @@ PY
           *"At fan-in two, one NOT gate saves nothing on edges "*)
             # one at a time (generation up to ~90 min, compile up to 13 GB); otherwise release
             on=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh")
-            if [ "$on" -lt 3 ]; then nohup /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh $id >/dev/null 2>&1 &
+            if [ "$on" -lt 1 ]; then nohup /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh $id >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: one-NOT-saves-nothing generator (onenot/autoonenot.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
             else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: one-NOT pipeline busy, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;

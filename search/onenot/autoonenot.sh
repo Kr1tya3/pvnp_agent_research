@@ -10,7 +10,7 @@ sleep 3; ps -eo args | grep -q "^bash /home/ubuntu/pnp_hard/search/beat.sh $id\$
 killrel
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs already"; exit 0; }
 echo "$(date -u +%T) $id ONENOT start" >> $LOG
-cd $D; ONENOT_SAT_TIMEOUT=1500 timeout 6000 /home/ubuntu/pnp_hard/venv/bin/python gen_onenot.py $id $out > /home/ubuntu/pnp_hard/search/workers/onenot/auto/$NAME.gen.log 2>&1 || { rel missing_lemma "generator failed or timed out (AND/OR minimum > 15 or SAT too slow)"; exit 0; }
+cd $D; ONENOT_SOLVER=cadical153 ONENOT_SAT_TIMEOUT=3600 timeout 7800 /home/ubuntu/pnp_hard/venv/bin/python gen_onenot.py $id $out > /home/ubuntu/pnp_hard/search/workers/onenot/auto/$NAME.gen.log 2>&1 || { rel missing_lemma "generator failed or timed out (AND/OR minimum > 15 or SAT too slow)"; exit 0; }
 python3 $D/verify.py $out $id >/dev/null 2>&1 || { echo "$(date -u +%T) $id ONENOT STATEMENT MISMATCH" >> $LOG; rel other "verify failed"; exit 0; }
 grep -qE 'sorry|native_decide' $out && { rel other "sorry in output"; exit 0; }
 grep -q '"' $out && { rel other "quote in output"; exit 0; }

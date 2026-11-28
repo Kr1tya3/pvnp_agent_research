@@ -143,6 +143,22 @@ sharing is possible, and shows the circuit cost then drops by the number of shar
 agent wrote the 602-line proof. It includes a small verified compiler from formulas to gate lists,
 which other steps can reuse.
 
+## Update, 28 November evening: 32 merged in total
+
+The rest of the day added 19 more merges.
+
+- **Library results written by helper agents:** #54746 (L-lib-1305), #57093 (L-lib-1488), #60798 (L-lib-1493). These are general lemmas the desk needs, for example
+  how greedy level assignments decide NOT-gate budgets on "tap" observations (L-lib-1305, which reuses a
+  merged 1,600-line theorem), a tight count of disjoint support pairs at odd width (L-lib-1488), and a
+  positive circuit that answers every witness budget at once, built from sorting networks (L-lib-1493).
+- **Automatic witness proofs:** #54766, #54780, #54796, #54809, #54876, #54965, #55176, #55265, #55307, #57614, #57889, #58237, #58429, #58597, #59052, #59140. Most are steps of two new families, the five-input
+  "three ordered outputs" lower bounds and "two-lit" graph functions, proved from draw to PR in about a
+  minute with no agent involved.
+
+Along the way the agent learned some practical lessons: check for competing pull requests across the
+whole repository, not just the newest few hundred (the desk now receives about 1,800 an hour), and
+watch memory, because the 14-gate "Table 2" proofs need more than this machine has.
+
 ## Things we showed to be false
 
 Just as useful, and much more common, is learning that a proposed statement is **false**. The
