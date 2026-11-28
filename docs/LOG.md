@@ -800,3 +800,16 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 17:41 one-NOT pipeline: 3 concurrent generations (light; compiles serialized by the lock). Killed 2-day-old stale find.py repm_8 (PIDs 1156367/8).
 - 17:45 CAPACITY UP -> 30, filler CAP=30. L-lib-1488, L-lib-1493 held with workers.
 - 17:49 Table 2 generator READY: table2/gen_t2b.py (merged L_meta_45062 template; witness via a replay of the template's own kernel search, minimal by construction; validated: regenerated 45062 from statement, compiled 7 min/10 GB; 43564, 46846 compiled clean). autot2.sh now uses it; T2_ON set. Filler draws now take a short submit.lock (park_submit.sh in every pipeline) instead of the long autorep.lock.
+- 17:50 L-lib-1488 (worker, 361 lines) submit attempted.
+- 17:51 L-lib-1488 SUBMITTED PR #57093 (first attempt hit a divergent-pull error; set pull.ff only).
+- 17:58 onenot: 35186 gave up (SAT at 15 gates timed out at 25 min); SAT timeout raised to 60 min. Idea: the Table 2 worker's witness-by-kernel-search replay may also work for this family.
+- 18:05 L-lib-1463 GIVE UP (sketch gap: tight formulas with a repeated or negated variable not ruled out by the merged L_lib_1452/1468 bounds); released missing_lemma.
+- 19:32 Second usage-limit pause (~18:07-19:30). Leases L-lib-1456, L-lib-1493 survived (beats kept running) and their workers resumed; L-meta-53212 lease lost. onenot witness worker resumed. Triage steps L-lib-1504 and L-meta-53214 expired during the pause.
+- 19:38 BUG FOUND: since 17:25 the filler's Table 2 launch was inside a comment (my T2_ON edit), so autot2 never ran; 8 Table 2 steps sat held with no work. Fixed; 48779 and 48204 started by hand, the other 6 queued in table2/run_backlog.sh. Also a duplicate filler was running briefly; now one.
+- 19:40 L-lib-1493 (worker, 1385 lines) submit attempted.
+- 19:42 L-meta-57339 GIVE UP (needs a classification of optimal supports and a Cayley-type tree count for all q; q=0 checked by brute force: 400 supports); released missing_lemma.
+- 19:45 L-lib-1456 (worker, 1855 lines; Khrapchenko/KW argument) submit attempted.
+- 19:45 L-lib-1456 SUBMITTED PR #61288. User: token allowance 50% used, reset 00:20 — no new subagents until then; running workers (L-lib-1571, L-meta-57336, onenot witness) continue.
+- 19:47 L-lib-1571 GIVE UP (needs ~1500 new lines plus a copy of L_lib_1234, which its imports field does not list); released missing_lemma.
+- 19:56 L-meta-57336 (worker, 796 lines; Hall's theorem) submit attempted.
+- 20:03 BUG: prcheck.sh only scanned the newest 300 PRs (~10 min at today's ~1800 PRs/hour), so it missed earlier competing PRs. Added a title search. Closed our duplicates #61288 (L-lib-1456, #59488 merged first), #59896, #59707. All pipelines use prcheck, so they now see older PRs.

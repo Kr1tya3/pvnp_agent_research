@@ -6,12 +6,13 @@ NAME=${id//-/_}; f=lean/PEqualNP/Outside/$NAME.lean; out=$D/runs/$NAME.lean; mkd
 killrel(){ for p in $(ps -eo pid,args | awk -v I=$id '$2=="/bin/bash" && $3=="/home/ubuntu/pnp_hard/search/delayed_release.sh" && $4==I {print $1}'); do kill $p; done; }
 killbeat(){ for p in $(ps -eo pid,args | awk -v I=$id '$2=="bash" && $3=="/home/ubuntu/pnp_hard/search/beat.sh" && $4==I {print $1}'); do kill $p; done; }
 rel(){ killrel; (cd $R && tools/pnp.sh release $id $1 >/dev/null; rm -f $f); killbeat; echo "$(date -u +%T) $id T2 RELEASED $1 ($2)" >> $LOG; }
-sleep 3; ps -eo args | grep -q "^bash /home/ubuntu/pnp_hard/search/beat.sh $id\$" || exit 0
+echo "$(date -u +%T) $id T2 launched" >> $LOG
+sleep 3; ps -eo args | grep -q "^bash /home/ubuntu/pnp_hard/search/beat.sh $id\$" || { echo "$(date -u +%T) $id T2 EXIT not held" >> $LOG; exit 0; }
 killrel
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs already"; exit 0; }
 echo "$(date -u +%T) $id T2 start" >> $LOG
 # generation runs outside the lock; witness search capped at 10 gates and 20 min
-cd $D; timeout 1800 /home/ubuntu/pnp_hard/venv/bin/python gen_t2b.py $id $out --jobs 3 > $D/runs/$NAME.gen.log 2>&1 || { rel missing_lemma "gen_t2b failed or timed out ($(tail -1 $D/runs/$NAME.gen.log | cut -c1-80))"; exit 0; }
+cd $D; if [ -s $out ] && grep -q "^theorem PEqualNP.Outside.$NAME " $out; then echo "$(date -u +%T) $id T2 reusing generated file" >> $LOG; else timeout 1800 /home/ubuntu/pnp_hard/venv/bin/python gen_t2b.py $id $out --jobs 3 > $D/runs/$NAME.gen.log 2>&1 || { rel missing_lemma "gen_t2b failed or timed out ($(tail -1 $D/runs/$NAME.gen.log | cut -c1-80))"; exit 0; }; fi
 echo "$(date -u +%T) $id T2 generated ($(grep -m1 'witness size' $D/runs/$NAME.gen.log | cut -c1-60))" >> $LOG
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs appeared"; exit 0; }
 exec 9>$F/autorep.lock; flock 9

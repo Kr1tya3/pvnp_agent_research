@@ -45,7 +45,7 @@ PY
           *"Table 2: for the monotone six-input f with table"*)
             # at most 2 Table 2 rows in the pipeline at once (each compile ~6 GB), release the rest
             t2=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/table2/autot2.sh")
-            if [ -f /home/ubuntu/pnp_hard/search/table2/T2_ON ] && [ "$t2" -lt 1 ]; then   # T2_ON: re-enable once gen_t2b (13-gate template) is wired in nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >/dev/null 2>&1 &
+            if [ -f /home/ubuntu/pnp_hard/search/table2/T2_ON ] && [ "$t2" -lt 1 ]; then nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >> /home/ubuntu/pnp_hard/search/table2/runs/autot2.err 2>&1 &   # T2_ON switch file
               echo "$(date -u +%H:%M) AUTO $id: Table 2 row, certificate pipeline (table2/autot2.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
             else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: Table 2 row, pipeline busy ($t2), release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
