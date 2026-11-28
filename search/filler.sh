@@ -5,7 +5,7 @@ cd /home/ubuntu/pnp_hard/pequalnp-proofs
 while true; do
   n=$(pgrep -f '^bash /home/ubuntu/pnp_hard/search/beat.sh L-' | wc -l)
   if [ "$n" -lt "$CAP" ]; then
-    i=$((i+1)); if [ $((i % 2)) -eq 0 ]; then QS=("--level warmup" "" "--level solid --kind prove"); else QS=("--level warmup" "--level solid --kind prove" ""); fi
+    i=$((i+1)); if [ $((i % 2)) -eq 0 ]; then QS=("--level solid --kind prove" "" "--level solid"); else QS=("" "--level solid --kind prove" "--level solid"); fi   # no --level warmup: warmup negations are never proved by anyone (0 of 256)
     for q in "${QS[@]}"; do
       out=$(tools/pnp.sh next --another $q 2>&1)
       id=$(echo "$out" | grep -oE '^(STEP|UNIT) +L-[a-z]+-[0-9]+' | awk '{print $2}')
@@ -37,8 +37,12 @@ PY
         [ -n "$neg" ] && { nohup /home/ubuntu/pnp_hard/search/neg/autoneg.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: NEG representation step ($neg), refutation pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log; }
         case "$title" in
           *"Table 2: for the monotone six-input f with table"*)
-            nohup /home/ubuntu/pnp_hard/search/signed/autosubmit.sh $id >/dev/null 2>&1 &
-            echo "$(date -u +%H:%M) AUTO $id: signed-search pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log ;;
+            # hold up to 5 Table 2 rows for the new certificate generator (search/table2), release the rest
+            t2=0; for b in $(ps -eo args | awk '$1=="bash" && $2=="/home/ubuntu/pnp_hard/search/beat.sh" {print $3}'); do grep -q "Table 2: for the monotone" /home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$b.json 2>/dev/null && t2=$((t2+1)); done
+            if [ "$t2" -le 5 ]; then echo "$id" >> /home/ubuntu/pnp_hard/search/table2_queue.txt
+              echo "$(date -u +%H:%M) AUTO $id: Table 2 row held for the certificate generator ($t2 held)" >> /home/ubuntu/pnp_hard/search/filler.log
+            else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: Table 2 row, already $t2 held, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
           *"It is false that: A step toward: Petersen graph: no circuit"*)
             if [ -z "$wasseen" ] && python3 -c "import json,sys;s=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'];sys.exit(0 if 'Bool.true), ((' in s else 1)"; then
               nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 1500 missing_lemma >/dev/null 2>&1 &
