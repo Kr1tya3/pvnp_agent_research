@@ -9,15 +9,17 @@ S = json.load(open(f'{R}/.pnp/{ID}.json'))['gap']['statement'].strip()
 s = ' '.join(S.split())
 v = re.findall(r'\((\d+) : Nat\)\.testBit t\.val', s)
 g = re.search(r'D\.size ≤ (\d+)', s); n = re.search(r'notCount D ≤ (\d+)', s)
-ok = (len(v) == 3 and g and n and s.startswith('¬ (∃ (D : PEqualNP.CircuitLowerBounds.Circuit) (p q r : Fin (6+D.size)),')
-      and 'fun i : Fin 4 => decide (i.val < t.val)' in s and '∀ t : Fin 5,' in s and '++ [false,true]' in s
-      and 'ReadsBack 6 D' in s and 'FanInTwo D' in s)
-if not ok: sys.exit('statement form mismatch')
+def form(k):  # k thermometer inputs, k+1 rows
+    return (len(v) == 3 and g and n and s.startswith(f'¬ (∃ (D : PEqualNP.CircuitLowerBounds.Circuit) (p q r : Fin ({k+2}+D.size)),')
+      and f'fun i : Fin {k} => decide (i.val < t.val)' in s and f'∀ t : Fin {k+1},' in s and '++ [false,true]' in s
+      and f'ReadsBack {k+2} D' in s and 'FanInTwo D' in s)
+K = 4 if form(4) else 5 if form(5) else None
+if K is None: sys.exit('statement form mismatch')
 a, b, c = map(int, v)
-if max(a, b, c) >= 32: sys.exit('target value >= 32 not supported')
+if max(a, b, c) >= 2 ** (K + 1): sys.exit('target value too large')
 T = sorted(set([a, b, c]))
 NAME = ID.replace('-', '_')
-t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exceed_template.lean')).read()
+t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exceed_template.lean' if K == 4 else 'exceed_template6.lean')).read()
 t = (t.replace('@NAME@', NAME).replace('@TARGETS@', '[' + ', '.join(map(str, T)) + ']')
       .replace('@G@', g.group(1)).replace('@N@', n.group(1)).replace('@A@', str(a)).replace('@B@', str(b))
       .replace('@C@', str(c)).replace('@STATEMENT@', S))

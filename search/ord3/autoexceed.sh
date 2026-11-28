@@ -12,11 +12,14 @@ S=$(python3 -I -c "import json;print(json.load(open('$R/.pnp/$id.json'))['gap'][
 args=$(python3 -c "
 import sys,re
 s=' '.join(sys.argv[1].split()); v=re.findall(r'\((\d+) : Nat\)\.testBit t\.val',s); g=re.search(r'D\.size ≤ (\d+)',s); n=re.search(r'notCount D ≤ (\d+)',s)
-print(' '.join(v+[g.group(1),n.group(1)]) if len(v)==3 and g and n and s.startswith('¬') else 'BAD')" "$S")
+k=re.search(r'fun i : Fin (\d+) => decide \(i\.val < t\.val\)',s)
+print(' '.join(v+[g.group(1),n.group(1),k.group(1)]) if len(v)==3 and g and n and k and k.group(1) in ('4','5') and s.startswith('¬') else 'BAD')" "$S")
 [ "$args" = BAD ] && { echo "$(date -u +%T) $id EXCEED form mismatch, left to triage" >> $LOG; exit 0; }
-read a b c G N <<< "$args"
-sol=$(cd $D && timeout 900 python3 solve.py $a $b $c $G $N)
+read a b c G N K <<< "$args"
+sol=$(cd $D && timeout 900 python3 solve.py $a $b $c $G $N $K $((K+1)))
 echo "$(date -u +%T) $id EXCEED ($a,$b,$c) G=$G N=$N :: ${sol:0:80}" >> $LOG
+# kernel search cost: verified up to 5 gates (4 inputs: ~0.5 GB; 5 inputs: ~11 GB); 6 gates on 5 inputs needs >25 GB
+if [ "$sol" = UNSAT ] && { [ "$G" -gt 5 ] || { [ "$K" = 5 ] && [ "$N" -gt 2 ]; }; }; then rel other "true by exhaustive search, but the kernel proof is too big for this machine (G=$G, K=$K)"; exit 0; fi
 case "$sol" in UNSAT) ;; \{*) rel statement_seems_false "a $G-gate circuit exists: $sol"; exit 0;; *) rel other "search timed out"; exit 0;; esac
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs already"; exit 0; }
 exec 9>$F/autorep.lock; flock 9

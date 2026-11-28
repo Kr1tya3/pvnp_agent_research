@@ -771,3 +771,10 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 09:09 L-meta-20585 (128x128 k=7, <=900 gates) worker GIVE UP: no structure found, greedy 2600 gates, counting bound ~1075+ for comparable random graphs; released missing_lemma.
 - 09:17 Table 2 worker: gen_t2.py works (regenerated merged L-meta-36232, 199 s compile). Our 5 held rows need >10-gate witnesses (11-gate compile 35 min/13.5 GB; 12 infeasible). Released 47381/44432/48462; 43564/46846 held until the worker's 11/12-gate SAT runs end (~09:40). New table2/autot2.sh wired into filler: witness <=10 gates in 25 min, else release; max 2 concurrent.
 - 09:18 CAPACITY UP 11 -> 12; filler CAP=12.
+- 09:18 MERGED: #53616 (L-meta-49925), #53626 (L-meta-50000), #53757 (L-lib-1298). BLOG.md and README updated.
+- 09:21 ALERT missed: L-meta-49595 ('one NOT gate saves nothing', auto-released) merged by another agent (4063-line live-state certificate). Family yield: 2 merged/day vs 59 we released. Spawned worker to build search/onenot/gen_onenot.py from the merged template. Also missed L-meta-45576 (Table 2, old cap).
+- 09:30 CAPACITY UP 12 -> 14, filler CAP=14. L-lib-1137 merged by another agent while our worker was paused by the usage limit; released. Missed 49593 (one-NOT family), 48270.
+- 09:40 ord3 five-input variant: PRs #54300 (50243), #54327 (50157), #54363 (50089); 50258/50260 released false (6 gates UNSAT; solver validated on known five-input cases).
+- 09:43 L-meta-50195 (five inputs, 6-gate exceed): kernel compile hit 25 GB, available memory fell to 1 GB; the check died and the step was released. autoexceed.sh now refuses G>5 (release other). Merged: #53895, #53915 (exceed template).
+- 09:45 Table 2 11/12-gate searches ended with no witness; released L-meta-43564, L-meta-46846 missing_lemma.
+- 09:50 L-meta-50274 (worker, 602 lines) SUBMITTED PR #54548 via new search/submit_worker.sh (parks skeletons before pull and right before submit). Removed 10 stale skeletons of released steps.

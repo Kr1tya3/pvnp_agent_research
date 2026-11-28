@@ -15,14 +15,15 @@ import sys, re
 s = ' '.join(sys.argv[1].split())
 v = re.findall(r'\((\d+) : Nat\)\.testBit t\.val', s)
 g = re.search(r'D\.size ≤ (\d+)', s); n = re.search(r'notCount D ≤ (\d+)', s)
-ok = len(v) == 3 and g and n and 'fun i : Fin 4 => decide (i.val < t.val)' in s and '∀ t : Fin 5,' in s and '++ [false,true]' in s and 'ReadsBack 6 D' in s and '(p q r : Fin (6+D.size))' in s
-print(' '.join(v + [g.group(1), n.group(1)]) if ok else 'BAD')
+def form(k): return len(v) == 3 and g and n and f'fun i : Fin {k} => decide (i.val < t.val)' in s and f'∀ t : Fin {k+1},' in s and '++ [false,true]' in s and f'ReadsBack {k+2} D' in s and f'(p q r : Fin ({k+2}+D.size))' in s
+K = 4 if form(4) else 5 if form(5) else None
+print(' '.join(v + [g.group(1), n.group(1), str(K)]) if K else 'BAD')
 PY
 )
 [ "$args" = BAD ] && { echo "$(date -u +%T) $id ORD3 form mismatch, left to triage" >> $LOG; exit 0; }
-read a b c G N <<< "$args"
+read a b c G N K <<< "$args"
 killrel
-sol=$(cd $D && timeout 900 python3 solve.py $a $b $c $G $N)
+sol=$(cd $D && timeout 900 python3 solve.py $a $b $c $G $N $K $((K+1)))
 echo "$(date -u +%T) $id ORD3 ($a,$b,$c) G=$G N=$N :: $sol" >> $LOG
 case "$sol" in
   UNSAT) rel statement_seems_false "exhaustive search: no $G-gate circuit with <= $N NOTs"; exit 0;;
@@ -33,7 +34,7 @@ c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other 
 exec 9>$F/autorep.lock; flock 9
 cd $R; source ~/.elan/env; unset PNP_X PNP_LINKEDIN
 git checkout -q main; git pull -q upstream main
-python3 $D/gen.py $NAME "$S" "$sol" $f > /dev/null || { rel other "gen failed"; exit 0; }
+python3 $D/gen.py $NAME "$S" "$sol" $f $K > /dev/null || { rel other "gen failed"; exit 0; }
 python3 -c "import json,sys;st=json.load(open('.pnp/$id.json'))['gap']['statement'].strip();sys.exit(0 if st in open('$f').read() else 1)" || { echo "$(date -u +%T) $id ORD3 STATEMENT MISMATCH" >> $LOG; rel other "statement mismatch"; exit 0; }
 timeout 1200 tools/pnp.sh check $id > $D/chk_$id.log 2>&1 || { echo "$(date -u +%T) $id ORD3 CHECK FAILED" >> $LOG; rel other "check failed"; exit 0; }
 park=$F/parked; mkdir -p $park
