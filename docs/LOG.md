@@ -778,3 +778,6 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 09:43 L-meta-50195 (five inputs, 6-gate exceed): kernel compile hit 25 GB, available memory fell to 1 GB; the check died and the step was released. autoexceed.sh now refuses G>5 (release other). Merged: #53895, #53915 (exceed template).
 - 09:45 Table 2 11/12-gate searches ended with no witness; released L-meta-43564, L-meta-46846 missing_lemma.
 - 09:50 L-meta-50274 (worker, 602 lines) SUBMITTED PR #54548 via new search/submit_worker.sh (parks skeletons before pull and right before submit). Removed 10 stale skeletons of released steps.
+- 09:56 L-meta-33659 worker GIVE UP (needs a formalized 2^O(w)-time 5-approx treewidth algorithm with a no-decomposition certificate, a counting DP and an unranking proof; each likely thousands of lines beyond the reusable 11k-line L_meta_33636). Released missing_lemma; watch for a miss.
+- 10:00 CAPACITY UP 14 -> 17, filler CAP=17. L-lib-1305 held, worker spawned.
+- 10:02 ALERT missed L-meta-50169 (five-input exceed, 6 gates) merged by another agent with a 330-line list-search template. Built ord3/gen_exceed_list.py from it (validated: 48 s, 7.5 GB at 6 gates); autoexceed.sh uses it for five inputs, sorted targets, 2 NOTs, G<=6.
