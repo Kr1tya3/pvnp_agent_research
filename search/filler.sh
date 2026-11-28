@@ -36,6 +36,9 @@ PY
         neg=$(python3 /home/ubuntu/pnp_hard/search/find/parse_rep.py --neg "$(python3 -c "import json;print(json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'])")" 2>/dev/null)
         [ -n "$neg" ] && { nohup /home/ubuntu/pnp_hard/search/neg/autoneg.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: NEG representation step ($neg), refutation pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log; }
         case "$title" in
+          *"Three ordered outputs "*" exceed "*" gates at a "*"-NOT limit"*)
+            nohup /home/ubuntu/pnp_hard/search/ord3/autoexceed.sh $id >/dev/null 2>&1 &
+            echo "$(date -u +%H:%M) AUTO $id: ordered-outputs lower bound (ord3 exceed)" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"Three ordered outputs "*" fit "*" gates with at most "*" NOTs"*)
             nohup /home/ubuntu/pnp_hard/search/ord3/autoord3.sh $id >/dev/null 2>&1 &
             echo "$(date -u +%H:%M) AUTO $id: ordered-outputs witness, exhaustive search (ord3)" >> /home/ubuntu/pnp_hard/search/filler.log ;;

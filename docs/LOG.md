@@ -763,3 +763,8 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 08:01 ALERT missed: L-meta-29778 (cipher family 'shared-key witness moment', released 27th 17:47) merged by another agent. Cipher-family steps are consistently being proved by others; under the worker policy they now get a worker.
 - 08:51 ALERT missed: L-meta-49365 & L-meta-49115 (Table 2, released by our cap of 5 held) merged by another agent within the hour; L-pcx-392, L-meta-27129 (released on the 27th) merged too. Table 2 generator is the priority (worker still running).
 - 08:55 New family 'Three ordered outputs a,b,c fit G gates with <= N NOTs': search/ord3 (solve.py exhaustive, gen.py, autoord3.sh), wired into filler. 49857/49859/49855 UNSAT -> released false; 49925 SAT -> submitting. Workers: Table 2 generator, L-meta-50025 (the 'exceed' negation side, true by search), L-lib-1298.
+- 08:55 L-meta-49925 SUBMITTED PR #53616 (ord3 pipeline, first live run).
+- 08:56 L-meta-50000 SUBMITTED PR #53626 (ord3, automatic).
+- 09:01 L-lib-1298 (worker, 426 lines, ~6 min) SUBMITTED https://github.com/open-goat/pequalnp-proofs/pull/53757. Missed: L-meta-48729 (Table 2 released by cap).
+- 09:06 CAPACITY UP 9 -> 11; filler restarted CAP=11. ord3 exceed (negated) steps automated: autoexceed.sh + worker's gen_exceed.py; 50025 and 50013 submitting.
+- 09:07 L-meta-50025 PR #53895, L-meta-50013 PR #53915 (ord3 exceed template, worker-built).
