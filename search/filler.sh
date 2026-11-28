@@ -47,12 +47,16 @@ PY
               nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 90 missing_lemma >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: Petersen full-function negation (would refute the parent bound), release in 90 s" >> /home/ubuntu/pnp_hard/search/filler.log
             fi ;;
+          *"Perfect matching on a 3 by 3 graph: "*"normal-form circuit"*)
+            nohup /home/ubuntu/pnp_hard/search/pm3nf/autopm3.sh $id >/dev/null 2>&1 &
+            nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 3000 missing_lemma >/dev/null 2>&1 &
+            echo "$(date -u +%H:%M) AUTO $id: PM3 normal-form shard, pm3_lower pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"7-cycle edges, 10 fan-in-2 AND/OR/NOT gates: some circuit reads x_0 only via an OR at gate "*)
             gw=$(echo "$title" | sed -nE 's/.*via an OR at gate ([0-9]+) with wire ([0-9]+),.*/\1 \2/p')
             if [ -n "$gw" ]; then nohup /home/ubuntu/pnp_hard/search/t29839/autoshard.sh $id $gw >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: 7-cycle shard ($gw), exact search started" >> /home/ubuntu/pnp_hard/search/filler.log; fi
             nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 1400 missing_lemma >/dev/null 2>&1 & ;;
-          *"It is false that: A step toward: Graphs with no cycle shorter than 5"*|*"It is false that: A step toward: Cubic piece"*|*"It is false that: A step toward: Graphs without a 4-cycle: every circuit"*|*"It is false that: A step toward: The whole open case with a cleaner hypothesis"*|*"It is false that: A step toward: Conjecture: circuits of AND and OR gates for the edge function of a graph with no cycle shorter than 5"*|*"It is false that: A step toward: On graphs with no triangle and no 4-cycle, some least"*|*"It is false that: A step toward: 4-cycle-free bipartite incidence"*|*"one NOT gate saves nothing on edges"*|*"Can one NOT gate shorten edge detection"*|*"7-cycle edges, 10 fan-in-2 AND/OR/NOT gates: no circuit"*|*"Fano plane: "*|*"lane of order 3"*|*"rder 3 plane"*|*"rder-3 plane"*|*"plane of order 4"*|*"plane of order q"*|*"graph G11"*|*"Perfect matching on a 3 by 3 graph: "*"normal-form circuit"*)
+          *"It is false that: A step toward: Graphs with no cycle shorter than 5"*|*"It is false that: A step toward: Cubic piece"*|*"It is false that: A step toward: Graphs without a 4-cycle: every circuit"*|*"It is false that: A step toward: The whole open case with a cleaner hypothesis"*|*"It is false that: A step toward: Conjecture: circuits of AND and OR gates for the edge function of a graph with no cycle shorter than 5"*|*"It is false that: A step toward: On graphs with no triangle and no 4-cycle, some least"*|*"It is false that: A step toward: 4-cycle-free bipartite incidence"*|*"one NOT gate saves nothing on edges"*|*"Can one NOT gate shorten edge detection"*|*"7-cycle edges, 10 fan-in-2 AND/OR/NOT gates: no circuit"*|*"Fano plane: "*|*"lane of order 3"*|*"rder 3 plane"*|*"rder-3 plane"*|*"plane of order 4"*|*"plane of order q"*|*"graph G11"*)
             lvl=$(python3 -c "import json;d=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'));print(d.get('lease',{}).get('terms',{}).get('level') or d['gap'].get('level'))" 2>/dev/null)
             dl=90; [ "$lvl" = hard ] || [ "$lvl" = open ] && dl=1260
             nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id $dl missing_lemma >/dev/null 2>&1 &
