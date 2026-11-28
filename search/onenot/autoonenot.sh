@@ -25,7 +25,7 @@ git checkout -q main; parkall; git pull -q upstream main || { unpark; rel other 
 python3 -c "import json,sys;st=json.load(open('.pnp/$id.json'))['gap']['statement'].strip();sys.exit(0 if st in open('$f').read() else 1)" || { unpark; echo "$(date -u +%T) $id ONENOT STATEMENT MISMATCH" >> $LOG; rel other "statement mismatch"; exit 0; }
 timeout 2700 tools/pnp.sh check $id > /home/ubuntu/pnp_hard/search/workers/onenot/auto/chk_$NAME.log 2>&1 || { unpark; echo "$(date -u +%T) $id ONENOT CHECK FAILED" >> $LOG; rel other "check failed"; exit 0; }
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { unpark; rel other "$c other PRs appeared"; exit 0; }
-parkall; sub=$(PATH=/home/ubuntu/pnp_hard/search/red/ghwrap:$PATH tools/pnp.sh submit $id 2>&1)
+parkall; sub=$(/home/ubuntu/pnp_hard/search/park_submit.sh $id $f)
 url=$(echo "$sub" | grep -oE "https://github.com/open-goat/pequalnp-proofs/pull/[0-9]+")
 git checkout -q main; unpark
 if [ -n "$url" ]; then

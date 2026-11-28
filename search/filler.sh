@@ -7,7 +7,7 @@ while true; do
   if [ "$n" -lt "$CAP" ]; then
     i=$((i+1)); if [ $((i % 2)) -eq 0 ]; then QS=("--level solid --kind prove" "" "--level solid"); else QS=("" "--level solid --kind prove" "--level solid"); fi   # no --level warmup: warmup negations are never proved by anyone (0 of 256)
     for q in "${QS[@]}"; do
-      out=$(flock /home/ubuntu/pnp_hard/search/find/autorep.lock tools/pnp.sh next --another $q 2>&1)   # never draw (writes a skeleton) while a pipeline is submitting
+      out=$(flock /home/ubuntu/pnp_hard/search/find/submit.lock tools/pnp.sh next --another $q 2>&1)   # never draw (writes a skeleton) while a pipeline is submitting
       id=$(echo "$out" | grep -oE '^(STEP|UNIT) +L-[a-z]+-[0-9]+' | awk '{print $2}')
       echo "$out" | grep -qiE "(no step|no unit) is free" && date +%s > /home/ubuntu/pnp_hard/search/.nofree
       if [ -n "$id" ] && ps -eo args | grep -q "^bash /home/ubuntu/pnp_hard/search/beat.sh $id\$"; then
@@ -69,7 +69,7 @@ PY
           *"At fan-in two, one NOT gate saves nothing on edges "*)
             # one at a time (generation up to ~90 min, compile up to 13 GB); otherwise release
             on=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh")
-            if [ "$on" -lt 1 ]; then nohup /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh $id >/dev/null 2>&1 &
+            if [ "$on" -lt 3 ]; then nohup /home/ubuntu/pnp_hard/search/onenot/autoonenot.sh $id >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: one-NOT-saves-nothing generator (onenot/autoonenot.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
             else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
               echo "$(date -u +%H:%M) AUTO $id: one-NOT pipeline busy, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;

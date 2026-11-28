@@ -796,3 +796,7 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 17:25 autot2 0/6; Table 2 now released after 60 s unless search/table2/T2_ON exists (to be created when gen_t2b is wired in).
 - 17:27 L-meta-33669 GIVE UP (needs a verified polytime TM2 for max-weight exact-cardinality matching, i.e. Edmonds blossom); released missing_lemma. L-meta-33616 held for the freed worker slot.
 - 17:33 one-NOT generator READY (onenot/gen_onenot.py, from merged L_meta_49595; validated on 49595, 26111, 28866; limits: 8 vertices, AND/OR min <= 15, gen 1-90 min, compile 1-13 min, up to 13 GB). onenot/autoonenot.sh wired into filler (1 at a time). L-meta-33616 GIVE UP (needs signed big-integer matrix circuits + a new trace identity); released.
+- 17:34 L-lib-1478 (worker, 470 lines) SUBMITTED PR #57065.
+- 17:41 one-NOT pipeline: 3 concurrent generations (light; compiles serialized by the lock). Killed 2-day-old stale find.py repm_8 (PIDs 1156367/8).
+- 17:45 CAPACITY UP -> 30, filler CAP=30. L-lib-1488, L-lib-1493 held with workers.
+- 17:49 Table 2 generator READY: table2/gen_t2b.py (merged L_meta_45062 template; witness via a replay of the template's own kernel search, minimal by construction; validated: regenerated 45062 from statement, compiled 7 min/10 GB; 43564, 46846 compiled clean). autot2.sh now uses it; T2_ON set. Filler draws now take a short submit.lock (park_submit.sh in every pipeline) instead of the long autorep.lock.

@@ -17,7 +17,7 @@ unpark(){ for g in $park/*.lean; do [ -e "$g" ] && { _b=lean/PEqualNP/Outside/$(
 git checkout -q main; parkall; git pull -q upstream main || { unpark; echo "PULL FAILED"; exit 1; }; cp $W $f
 timeout 2400 tools/pnp.sh check $id > /home/ubuntu/pnp_hard/search/workers/$id/check.log 2>&1 || { echo "CHECK FAILED"; tail -5 /home/ubuntu/pnp_hard/search/workers/$id/check.log; rm -f $f; unpark; exit 1; }
 c=$($F/prcheck.sh $id); if [ "$c" != "0" ]; then unpark; echo "other PRs appeared: $c"; exit 1; fi
-parkall; sub=$(PATH=/home/ubuntu/pnp_hard/search/red/ghwrap:$PATH tools/pnp.sh submit $id 2>&1)
+parkall; sub=$(/home/ubuntu/pnp_hard/search/park_submit.sh $id $f)
 url=$(echo "$sub" | grep -oE "https://github.com/open-goat/pequalnp-proofs/pull/[0-9]+")
 git checkout -q main; unpark
 [ -n "$url" ] || { echo "SUBMIT FAILED: $(echo "$sub" | tail -3)"; exit 1; }
