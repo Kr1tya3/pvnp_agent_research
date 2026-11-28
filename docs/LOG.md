@@ -768,3 +768,5 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 09:01 L-lib-1298 (worker, 426 lines, ~6 min) SUBMITTED https://github.com/open-goat/pequalnp-proofs/pull/53757. Missed: L-meta-48729 (Table 2 released by cap).
 - 09:06 CAPACITY UP 9 -> 11; filler restarted CAP=11. ord3 exceed (negated) steps automated: autoexceed.sh + worker's gen_exceed.py; 50025 and 50013 submitting.
 - 09:07 L-meta-50025 PR #53895, L-meta-50013 PR #53915 (ord3 exceed template, worker-built).
+- 09:09 L-meta-20585 (128x128 k=7, <=900 gates) worker GIVE UP: no structure found, greedy 2600 gates, counting bound ~1075+ for comparable random graphs; released missing_lemma.
+- 09:17 Table 2 worker: gen_t2.py works (regenerated merged L-meta-36232, 199 s compile). Our 5 held rows need >10-gate witnesses (11-gate compile 35 min/13.5 GB; 12 infeasible). Released 47381/44432/48462; 43564/46846 held until the worker's 11/12-gate SAT runs end (~09:40). New table2/autot2.sh wired into filler: witness <=10 gates in 25 min, else release; max 2 concurrent.

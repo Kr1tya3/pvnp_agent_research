@@ -43,12 +43,12 @@ PY
             nohup /home/ubuntu/pnp_hard/search/ord3/autoord3.sh $id >/dev/null 2>&1 &
             echo "$(date -u +%H:%M) AUTO $id: ordered-outputs witness, exhaustive search (ord3)" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"Table 2: for the monotone six-input f with table"*)
-            # hold up to 5 Table 2 rows for the new certificate generator (search/table2), release the rest
-            t2=0; for b in $(ps -eo args | awk '$1=="bash" && $2=="/home/ubuntu/pnp_hard/search/beat.sh" {print $3}'); do grep -q "Table 2: for the monotone" /home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$b.json 2>/dev/null && t2=$((t2+1)); done
-            if [ "$t2" -le 5 ]; then echo "$id" >> /home/ubuntu/pnp_hard/search/table2_queue.txt
-              echo "$(date -u +%H:%M) AUTO $id: Table 2 row held for the certificate generator ($t2 held)" >> /home/ubuntu/pnp_hard/search/filler.log
+            # at most 2 Table 2 rows in the pipeline at once (each compile ~6 GB), release the rest
+            t2=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/table2/autot2.sh")
+            if [ "$t2" -lt 2 ]; then nohup /home/ubuntu/pnp_hard/search/table2/autot2.sh $id >/dev/null 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: Table 2 row, certificate pipeline (table2/autot2.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
             else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
-              echo "$(date -u +%H:%M) AUTO $id: Table 2 row, already $t2 held, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
+              echo "$(date -u +%H:%M) AUTO $id: Table 2 row, pipeline busy ($t2), release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
           *"It is false that: A step toward: Petersen graph: no circuit"*)
             if [ -z "$wasseen" ] && python3 -c "import json,sys;s=json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'];sys.exit(0 if 'Bool.true), ((' in s else 1)"; then
               nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 1500 missing_lemma >/dev/null 2>&1 &
