@@ -9,7 +9,7 @@ if os.path.exists(p): print(json.load(open(p))['gap']['statement'].strip())
 else: print(next(x for x in json.load(open('/home/ubuntu/pnp_hard/search/prep/gaps_scan.json'))['gaps'] if x['id']=='$id')['statement'].strip())" 2>/dev/null)
 read a b M K KIND < <(python3 $F/parse_rep.py "$S")
 [ -z "$KIND" ] && exit 0
-spec=repr_${a}_${b}_$M; [ "$KIND" = FULL ] && spec=reprf_${a}_${b}_$M; [ "$KIND" = TWOLIT ] && spec=twolit_${a}_$M; [ "$KIND" = TWOLITM ] && spec=twolitm_${a}_$M
+spec=repr_${a}_${b}_$M; { [ "$KIND" = FULL ] || [ "$KIND" = FULLRB ]; } && spec=reprf_${a}_${b}_$M; [ "$KIND" = TWOLIT ] && spec=twolit_${a}_$M; [ "$KIND" = TWOLITM ] && spec=twolitm_${a}_$M
 case "$KIND" in NOTQ*) spec=reprf_${a}_${b}_$M; export FIND_MAXNOT=${KIND#NOTQ};; esac
 held(){ ps -eo args | grep -q "^bash /home/ubuntu/pnp_hard/search/beat.sh $id\$"; }
 TL=${DEEP_TL:-60}; held && [ -z "$DEEP_TL" ] && TL=300

@@ -35,6 +35,6 @@ theorem f1 : {P} c1 := by
 end {ns}
 
 theorem {ns} : {S} :=
-  ⟨{ns}.c1, {ns}.f1, {'by decide +kernel, ' if KIND == 'MONRB' else ''}by decide +kernel, by decide +kernel⟩
+  ⟨{ns}.c1, {ns}.f1, {'by decide +kernel, ' if KIND in ('MONRB', 'FULLRB') else ''}by decide +kernel, by decide +kernel⟩
 '''
 open(out, 'w').write(src)

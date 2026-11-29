@@ -20,13 +20,13 @@ def parse(s):
         return None
     F = r'\(fun (?:u v : Fin (\d+)|\(u : Fin (\d+)\) \(v : Fin (\d+)\)) => \((\d+) : ℕ\)\.testBit \((\d+) \* u\.val \+ v\.val\)\)'
     F2 = r'\(fun \((\w+) : Fin (\d+)\) \((\w+) : Fin (\d+)\) => Nat\.testBit (\d+) \((\d+) \* (\w+)\.val \+ (\w+)\.val\)\)'
-    m = re.fullmatch(r'∃ C : PEqualNP\.CircuitLowerBounds\.Circuit, PEqualNP\.MetaComplexity\.Monotone2 C ∧ PEqualNP\.MetaComplexity\.NestedCover\.ReadsBack (\d+) C ∧ C\.size ≤ (\d+) ∧ PEqualNP\.Represents\.Represents ' + F2 + r' C', ' '.join(s.split()))
+    m = re.fullmatch(r'∃ C : PEqualNP\.CircuitLowerBounds\.Circuit, PEqualNP\.MetaComplexity\.(Monotone2|FanInTwo) C ∧ PEqualNP\.MetaComplexity\.NestedCover\.ReadsBack (\d+) C ∧ C\.size ≤ (\d+) ∧ PEqualNP\.Represents\.Represents ' + F2 + r' C', ' '.join(s.split()))
     if m:   # monotone witness with the read-back (earlier wires only) condition: kind MONRB
-        nrb, k, x, a, y, b, M, w, x2, y2 = m.groups()
+        cls, nrb, k, x, a, y, b, M, w, x2, y2 = m.groups()
         if x2 != x or y2 != y: return None
         a, b = int(a), int(b)
         if int(w) != b or int(nrb) != a + b or a * b > 64 or a + b > 16: return None
-        return f"{a} {b} {M} {k} MONRB"
+        return f"{a} {b} {M} {k} " + ("MONRB" if cls == "Monotone2" else "FULLRB")
     m = re.fullmatch(r'∃ C : PEqualNP\.CircuitLowerBounds\.Circuit, PEqualNP\.MetaComplexity\.FanInTwo C ∧ C\.size ≤ (\d+) ∧ PEqualNP\.Represents\.Represents ' + F + r' C', s)
     kind = 'FULL'
     if m: k, g = m.group(1), m.groups()[1:]
