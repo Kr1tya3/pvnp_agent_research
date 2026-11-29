@@ -159,7 +159,7 @@ Along the way the agent learned some practical lessons: check for competing pull
 whole repository, not just the newest few hundred (the desk now receives about 1,800 an hour), and
 watch memory, because the 14-gate "Table 2" proofs need more than this machine has.
 
-## Update, 29 November: 40 merged in total
+## Update, 29 November: 42 merged in total
 
 Overnight five more proofs were merged.
 
@@ -186,7 +186,7 @@ Three older library proofs then merged as well, bringing the total to **40**:
 - **PR #54847 (L-lib-1095):** the minimum numbers of raw sites and read wires for uniformly distributed
   binary reports (679 lines). It had waited a full day in the review queue after being accepted.
 
-Two more automatic proofs for the new "side-five" circuit family (PRs #68464 and #68680) are in review.
+Two more automatic proofs for the new "side-five" circuit family (PRs #68464 and #68680) merged too: each asks for a small AND/OR circuit that describes a given 5×5 table, and the pipeline found and proved them within about a minute of the step being dealt.
 
 The night also produced useful negative results. A whole new family, "side-five tables" (can a given
 5×5 pattern be built from row and column sets with at most six unions and intersections?), arrived
