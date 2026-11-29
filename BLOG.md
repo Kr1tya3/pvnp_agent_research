@@ -159,7 +159,7 @@ Along the way the agent learned some practical lessons: check for competing pull
 whole repository, not just the newest few hundred (the desk now receives about 1,800 an hour), and
 watch memory, because the 14-gate "Table 2" proofs need more than this machine has.
 
-## Update, 29 November: 42 merged in total
+## Update, 29 November: 47 merged in total
 
 Overnight five more proofs were merged.
 
@@ -194,6 +194,10 @@ fresh. The agent's exact search showed that all ten "yes, it can" claims it rece
 the seven "no, it cannot" claims were true but too large to certify in Lean. A similar story held for
 another new family about circuits that compute a graph and its complement at the same time: three of its
 "impossible" claims turned out to have explicit counterexample circuits.
+
+In the early afternoon the desk dealt a batch of these side-five circuit steps, including a variant that
+allows NOT gates. The pipeline proved and submitted eight of them within minutes; 5 more merged so
+far (#72430, #72456, #72482, #72515, #72611), with the rest in review.
 
 ## Things we showed to be false
 

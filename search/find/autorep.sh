@@ -38,7 +38,7 @@ cd $R; source ~/.elan/env; unset PNP_X PNP_LINKEDIN
 c=$($F/prcheck.sh $id)
 [ -n "$c" ] && [ "$c" != "0" ] && { echo "$(date -u +%T) $id SKIP: $c other PRs already" >> $LOG; exit 0; }
 git checkout -q main; git pull -q upstream main
-out=$(tools/pnp.sh next --proof-of $id 2>&1)
+out=$(tools/pnp.sh next --proof-of $id 2>&1); echo "$out" | grep -qE "^(STEP|UNIT) +$id" || { sleep 20; out=$(tools/pnp.sh next --proof-of $id 2>&1); }   # retry once: transient desk errors
 if ! echo "$out" | grep -qE "^(STEP|UNIT) +$id"; then echo "$(date -u +%T) $id CLAIM FAILED: $(echo "$out" | head -1 | cut -c1-150)" >> $LOG; exit 0; fi
 held || nohup /home/ubuntu/pnp_hard/search/beat.sh $id >/dev/null 2>&1 &
 f=lean/PEqualNP/Outside/${id//-/_}.lean
