@@ -1,0 +1,37 @@
+letI : ∀ P : Prop, Decidable P := Classical.propDecidable
+∀ (n t : Nat) (W : Fin n → Fin n → Nat),
+  let J := Fin (t+1)
+  ∀ (par : J → J) (home : Fin n → J) (h : J → Nat),
+  par 0 = 0 → (∀ e, e ≠ 0 → par e < e) → h 0 = 0 →
+  let rows := fun e : J => Finset.univ.filter (fun j : Fin n =>
+    ∃ m : Nat, (par^[m]) (home j) = e)
+  let word := fun (x : Fin n → Fin n) => Finset.univ.image (fun j => (j, x j))
+  let mass := fun π : Equiv.Perm (Fin n) => ∏ j, W j (π j)
+  (∃ π, 0 < mass π) →
+  let state := fun (e : J) (π : Equiv.Perm (Fin n)) => (rows e).image (fun j => π j)
+  let kept := fun (S : J → Finset (Finset (Fin n))) (π : Equiv.Perm (Fin n)) =>
+    ∀ e : J, e ≠ 0 → state e π ∈ S e
+  let prune := fun (S : J → Finset (Finset (Fin n))) (X : Finset (Fin n × Fin n)) =>
+    ∑ π : Equiv.Perm (Fin n), if word (fun j => π j) = X ∧ kept S π then mass π else 0
+  let cuts := fun x : Fin n → Fin n => (Finset.univ.filter (fun e : J =>
+    e ≠ 0 ∧ ¬ Function.Injective x ∧ Set.InjOn x (↑(rows e) : Set (Fin n)) ∧
+      Set.InjOn x (↑(rows e) : Set (Fin n))ᶜ)).card
+  let host := fun (clean : Bool) (F : Finset (Fin n × Fin n) → Nat) =>
+    ∃ (v K : Nat) (G : SimpleGraph (Fin v)) (w : Fin v → Nat)
+      (p : Fin n × Fin n → Fin v) (I O : Finset (Fin v)) (D A : J → Finset (Fin v)),
+      Function.Injective p ∧ (∀ e z, p z ∉ D e) ∧ (∀ e, (D e).card ≤ h e) ∧
+      (∀ e : J, e ≠ 0 → (∀ j c, p (j,c) ∈ A e ↔ j ∈ rows e) ∧
+        ∀ a b, G.Adj a b → a ∉ D e → b ∉ D e → (a ∈ A e ↔ b ∈ A e)) ∧
+      (clean = true → I = ∅ ∧ O = ∅ ∧ (∀ z, 0 < w z) ∧ (∀ z, w (p z) = 1) ∧
+        ∀ e f, e ≠ f → Disjoint (D e) (D f)) ∧
+      let cover := fun C : Finset (Fin v) => ∀ a b, G.Adj a b → a ∈ C ∨ b ∈ C
+      (∃ C, cover C ∧ C.sum w = K) ∧ (∀ C, cover C → K ≤ C.sum w) ∧
+      ∀ X, F X = (Finset.univ.filter (fun C : Finset (Fin v) =>
+        cover C ∧ C.sum w = K ∧ I ⊆ C ∧ Disjoint C O ∧
+        ∀ z, z ∈ X ↔ p z ∈ C)).card
+  ∀ F, host false F →
+    ∃ S : J → Finset (Finset (Fin n)), (∀ e, (S e).card ≤ 2 ^ h e) ∧
+      host true (prune S) ∧
+      (∑ π : Equiv.Perm (Fin n), if kept S π then 0 else mass π) ≤
+        (∑ π : Equiv.Perm (Fin n), (mass π - F (word (fun j => π j)))) +
+        ∑ x : Fin n → Fin n, cuts x * F (word x)

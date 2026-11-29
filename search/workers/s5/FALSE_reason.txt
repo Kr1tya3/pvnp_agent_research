@@ -1,0 +1,5 @@
+All POS IDs in FALSE.txt: exhaustive search (srch.c, fresh-leaf normal form: every program is a DAG of k gates whose
+leaf inputs are free row/column cylinders; T reachable iff T(x,y)=phi(r(x),c(y)) for the gate function phi) finds
+no program with <= k gates (k=6; L-meta-61434 k=7). For k=6 confirmed by an unrestricted variant srch2.c.
+Search validated vs brute force forward search (fwd.c) for k<=3 and on random programs up to 7 gates.
+The NEG IDs (61309 61321 61349 61397 61399 61403 61429) are therefore true; no Lean proof yet.

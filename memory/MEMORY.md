@@ -1,1 +1,3 @@
 - [Long tasks OK](long-tasks-ok.md) — take multi-hour proofs when a complete sketch makes success likely
+- [Workers OK](workers-ok.md) — parallel worker agents on held steps, up to 4, scale down if starved
+- [Token budget](token-budget.md) — pause new subagents when the allowance runs low; pipelines keep running

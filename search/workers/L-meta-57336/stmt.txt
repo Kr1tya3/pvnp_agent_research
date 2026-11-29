@@ -1,0 +1,36 @@
+∀ (n c : Nat) (E : Finset (Fin n × Fin n)) (color : Fin n → Fin c),
+  (∀ e ∈ E, e.1 < e.2) → Function.Surjective color →
+  (∀ Z : Finset (Fin n), (∀ e ∈ E, e.1 ∈ Z ↔ e.2 ∈ Z) ↔
+    ∀ i j, color i = color j → (i ∈ Z ↔ j ∈ Z)) →
+  letI : ∀ Q : Prop, Decidable Q := Classical.propDecidable
+  let W := Finset (Fin n)
+  let bit := fun (i : Fin n) (x : W) => decide (i ∈ x)
+  let neg := fun (i : Fin n) (x : W) => !(bit i x)
+  let same := fun (e : Fin n × Fin n) (x : W) => bit e.1 x == bit e.2 x
+  let raw : Finset (W → Bool) := {fun _ => false,fun _ => true} ∪ Finset.univ.image bit ∪
+    E.image same ∪ E.image (fun e x => !(same e x))
+  let need := Finset.univ.image neg ∪ E.image (fun e x => neg e.1 x && neg e.2 x) ∪
+    E.image (fun e x => bit e.1 x && neg e.2 x) ∪ E.image (fun e x => neg e.1 x && bit e.2 x)
+  let keeps := fun A : Finset W => ∀ (S : W) (p : Nat),
+    let L := (raw ∪ S.image neg).toList
+    (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
+      PEqualNP.MetaComplexity.Monotone2 C ∧ PEqualNP.MetaComplexity.NestedCover.ReadsBack L.length C ∧
+      C.output < L.length+C.size ∧ C.size ≤ p ∧ ∀ f ∈ need, ∃ j < L.length+C.size,
+        ∀ x ∈ A, (C.wires (L.map (fun g => g x))).getD j false = f x) ↔
+    (∀ j, ∃ i ∈ S, color i = j) ∧ n+3*E.card-S.card ≤ p
+  let comp := fun j : Fin c => Finset.univ.filter (fun i : Fin n => color i = j)
+  let norm := fun x : W => x.filter (fun i => ¬ comp (color i) ⊆ x)
+  let delta := fun (f : W → Bool) (j : Fin c) =>
+    ((f (comp j)).toNat : Int) - ((f ∅).toNat : Int)
+  let admissible := fun P : Finset W => P.image norm = P ∧
+    (∀ j, ∃ z ∈ P, Disjoint z (comp j)) ∧
+    ∀ f ∈ need, ∀ g : W → Bool, (g ∈ raw ∨ (g ∈ need ∧ f ≠ g)) →
+      delta f = delta g → ∃ z ∈ P, f z ≠ g z
+  ∀ (P : Finset W) (M : W → Nat) (b : Nat) (_hM : ∀ z ∈ P, 0 < M z),
+  (∃ w : W → Nat,
+    let A := Finset.univ.filter (fun x : W => 0 < w x)
+    A.image norm = P ∧ keeps A ∧
+    (∀ z ∈ P, M z ≤ (Finset.univ.filter (fun x : W => norm x = z)).sum w) ∧
+    (∑ x, w x) ≤ P.sum M + b) ↔
+  admissible P ∧ ∀ T : Finset (Fin c),
+    T.card ≤ b + (P.filter (fun z => ∃ j ∈ T, Disjoint z (comp j))).sum (fun z => M z - 1)

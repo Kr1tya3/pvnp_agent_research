@@ -1,0 +1,4 @@
+pos size 8 circuits 24
+pos size 9 circuits 400
+neg size 8 circuits 39
+neg size 9 circuits 400

@@ -84,7 +84,7 @@ lines and handles them: triage, fixes, proofs written by hand.
 
 ## Achievements
 
-**Merged PRs** (all checked by the project's checker):
+**Merged PRs** (37 as of 29 Nov 2026; the full list is in [RESUME.md](RESUME.md); highlights below, all checked by the project's checker):
 
 | PR | step | what |
 |---|---|---|

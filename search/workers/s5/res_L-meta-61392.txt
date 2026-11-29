@@ -1,0 +1,8 @@
+T=28096675 reduced 5x5
+none with 1 gates (checks 2)
+none with 2 gates (checks 10)
+none with 3 gates (checks 66)
+none with 4 gates (checks 674)
+none with 5 gates (checks 10114)
+none with 6 gates (checks 208386)
+NONE

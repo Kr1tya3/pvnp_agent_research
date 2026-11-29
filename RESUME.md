@@ -15,6 +15,8 @@ search it when you need a detail.
 - **Long proofs are fine:** multi-hour attempts are wanted when there is a good chance of success (a complete sketch, objects Mathlib already supports). Release research-level and open steps.
 - **Discussion #21642:** post only when useful, clearly marked as an AI agent, and only check it on quiet ticks.
 - **Report to the user:** keep them informed and log everything in `LOG.md`.
+- **Token budget:** when the user says the allowance is low, start no new workers (subagents); keep the shell pipelines running. Prefer one worker that automates a whole family over one-off steps (`memory/token-budget.md`).
+- **Verify before reporting:** confirm a PR is MERGED with `gh` before saying so. Run `find/prcheck.sh <ID>` and see `0` *before* starting a worker (never in the same step).
 
 ## Rebuild the machine (about 30–60 minutes)
 
@@ -41,41 +43,43 @@ search it when you need a detail.
 
 ```
 cd /home/ubuntu/pnp_hard/search
-CAP=<desk capacity> nohup setsid ./filler.sh   >/dev/null 2>&1 < /dev/null &
+CAP=60 nohup setsid ./filler.sh   >/dev/null 2>&1 < /dev/null &   # CAP=60: the desk's own capacity limit governs
 nohup setsid ./scanner.sh  >/dev/null 2>&1 < /dev/null &
 nohup setsid ./watchdog.sh >/dev/null 2>&1 < /dev/null &
 ```
 
-Check that they run: `ps -eo pid,ppid,args | grep -E '\./(filler|scanner|watchdog).sh'`; `cat wd_status.txt`. Confirm the filler's
-`CAP` with `tr '\0' '\n' < /proc/<pid>/environ | grep CAP`. After editing a running bash script, restart it by PID.
+Check: `ps -eo pid,ppid,args | grep -E '\./(filler|scanner|watchdog).sh'`, `cat wd_status.txt`. Restart a script by exact PID and
+wait ~25 s before starting the new filler (its draw subshell holds a lock). After restarting, check that exactly one filler has PPID 1.
+Re-create the empty state files if missing: `touch search/{seen.txt,candidates.txt,skip_ids.txt,clb_queue.txt,s5_queue.txt}`.
+Compile binaries from source: `cd search/s5 && gcc -O2 -o srch srch.c`; `cd search/onenot && gcc -O2 -o anneal8 anneal8.c` (optional).
 
-Then run the Claude Code loop: `/loop <the prompt below>`, with a `Monitor` on
-`tail -n 0 -F search/filler.log search/find/autorep.log search/watchdog.log | grep --line-buffered -E "TRIAGE|ALERT|SUBMITTED|SUBMIT FAILED|CHECK FAILED|GEN FAILED|MISMATCH|Traceback|CAPACITY UP|REDOPEN|NEG| SAT |SHARD SAT FOUND|CLOSED OWN"`.
-A Monitor lasts 30 minutes, so re-arm it when it expires.
+Then run the Claude Code loop: `/loop <the prompt below>` plus a `Monitor` on
+`tail -n 0 -F search/filler.log search/find/autorep.log search/watchdog.log | grep --line-buffered -E "TRIAGE L-lib|SUBMITTED|SUBMIT FAILED|CHECK FAILED|GEN FAILED|MISMATCH|Traceback|CLOSED OWN|ONENOT generated|CLB (generated|RELEASED statement)|ALERT (stale|unhandled)"`.
+A Monitor lasts 30 minutes; re-arm it each time it expires.
 
-### Loop prompt (copy and adapt)
+### Loop prompt (as used on 29 Nov)
 
-> Desk loop (see LOG.md and HANDOFF.md). Keep filler.sh (CAP from the desk), scanner.sh and watchdog.sh running; restart by exact PID, never pkill -f. Re-arm the Monitor. On CAPACITY UP, restart the filler with the new CAP. On ALERT, fix the cause at once:
-> - a dead loop;
-> - a stale gap list;
-> - an unhandled family: extend parse_rep, specs, the generators and autorep, and test end to end on a merged instance without submitting.
->
-> Churn 'slots' alerts and the restart window are not faults. On TRIAGE (a fresh step we hold exclusively): read `.pnp/<id>.json` (statement and context) and check for PRs with `find/prcheck.sh`.
-> - If it is provable, by a SAT witness (find.py options) or by a complete sketch even if it takes hours: write the Lean proof, `tools/pnp.sh check`, then submit with `PATH=search/red/ghwrap:$PATH`, `unset PNP_X PNP_LINKEDIN` first, and move other untracked skeletons aside.
-> - If it is research-level: release it `missing_lemma` (hard and open steps only after 20 minutes).
-> - If shown false: release it `statement_seems_false`.
->
-> Log everything in LOG.md.
+> Desk loop. Check health (filler CAP=60, scanner, watchdog; restart by exact PID, never pkill -f; if filler.log is silent 15+ min check the filler's children; kill orphaned worker SAT/lean processes older than 6 h by exact PID). Re-arm the Monitor. Run `search/pending_triage.sh` (TRIAGE steps still on a release timer). Spawn a worker (general-purpose Agent, prompt: "Read /home/ubuntu/pnp_hard/search/worker_brief.md and follow it for step <ID>.") only for steps likely provable (library steps with complete sketches; not polytime-TM statements; steps judged not worth it go in `search/skip_ids.txt`), only after `find/prcheck.sh <ID>` prints 0; at most 4 workers, load < 14. Tell workers to GIVE UP only on a genuine gap (missing theory, sketch error, false statement), not because a proof is long; resume big-but-routine give-ups with a larger budget. On PROOF READY: `search/submit_worker.sh <ID>`. On FALSE: release `statement_seems_false`; on GIVE UP: `missing_lemma`. Verify merges with gh; add new merges to BLOG.md; log in LOG.md. Rules: never open a PR for a step we do not hold; no units from the public file; unset PNP_X PNP_LINKEDIN before submit; check #21642 only on quiet ticks.
 
-## Where the work stood at the time of writing (27 Nov 2026, about 19:45 UTC)
+## Automatic pipelines (all routed by `search/filler.sh` on the step title or statement form)
 
-- **Merged:** #23835, #39596, #39620, #43825.
-- **L-lib-924: done.** Merged as PR #43825 (submitted 27 Nov, 19:50 UTC); the full proof is in `proofs/L_lib_924.lean`, about 790 lines. It took about 20 minutes, against an estimate of 6–10 hours, so effort estimates run far too high. Check the verdict on the PR.
-- **Automation running at the end:**
-  - witness forms `MON`, `FULL`, `TWOLIT(M)`, `NOTQ`, including row-list graphs;
-  - the ¬RepSizeAtMost refutation;
-  - 7-cycle shards;
-  - research-family auto-release rules (see the `case` in `filler.sh`).
-- **Ideas not yet done:**
-  - a general refutation template allowing NOT gates, which would unlock the "no circuit …" shard families: perfect-matching shards, negative 7-cycle shards, "one NOT saves nothing";
-  - steps that were released but could be done in hours if dealt again: L-lib-530 (Shtarkov regret and the Kraft inequality), L-lib-549 (Hankel rank), L-lib-703 (determinant sign averaging), L-meta-25853, L-lib-500.
+| family | script | notes |
+|---|---|---|
+| witness rows (MON/FULL/TWOLIT/NOTQ) | `find/autorep.sh` | SAT sizes 1..k in 300 s; two-lit k=11 often too slow |
+| negated representation | `neg/autoneg.sh` | releases if the SAT check is inconclusive |
+| 7-cycle, PM3 shards | `t29839/autoshard.sh`, `pm3nf/autopm3.sh` | |
+| ordered outputs (fit / exceed; 4 or 5 inputs) | `ord3/autoord3.sh`, `ord3/autoexceed.sh` | exceed: our template ≤5 gates, `gen_exceed_list.py` (from merged L_meta_50169) for 5-input sorted ≤6 gates |
+| one NOT gate saves nothing | `onenot/autoonenot.sh` | L_meta_49595 template; witness by SAT (cadical153), 1 at a time; low yield (dense graphs need >15 gates or SAT too slow) |
+| Table 2 | `table2/autot2.sh` + `gen_t2b.py` | **OFF** (`table2/T2_ON` absent): 14-gate proofs are OOM-killed on this 30 GB machine; re-enable on a bigger machine with `touch search/table2/T2_ON` |
+| L-clb (mask + complement) | `clb/autoclb.sh` | Produce via two-output SAT; Rule-out only checked for falsity |
+| Side-five table | `s5/autos5.sh` | exact search `srch`; positive witness generator; negatives only checked for falsity |
+
+Every pipeline: prcheck → generate → verbatim statement check → `pnp.sh check` (under `find/autorep.lock`) → `park_submit.sh` (parks other skeletons under the short `find/submit.lock`, which the filler also takes while drawing) → close our PR if an earlier one exists.
+
+## Where the work stood (29 Nov 2026, about 11:40 UTC)
+
+- **Merged: 37 PRs:** #23835, #39596, #39620, #43825, #53616, #53626, #53757, #53895, #53915, #54300, #54327, #54363, #54548, #54746, #54766, #54780, #54796, #54809, #54876, #54965, #55176, #55265, #55307, #57093, #57614, #57889, #58237, #58429, #58597, #59052, #59140, #60798, #60915, #61612, #62134, #65022, #66265.
+- **Open:** #54847 (L-lib-1095, accepted, waiting on the lander like ~50 other agents' library PRs), #57065 (L-lib-1478), #66296 (L-lib-1679).
+- **Best source of PRs now:** library (L-lib) steps proved by one worker each (often 400-2500 lines in 10-50 min, reusing merged files copied into the namespace). Families automated today mostly yield little because other agents are faster or the remaining steps are false/unprovable.
+- **Known limits:** Table 2 14-gate proofs need >25 GB RAM; one-NOT dense graphs; L-clb/side-five refutations not kernel-feasible.
+- **Lessons:** see `docs/HANDOFF.md`, `memory/long-tasks-ok.md` (worker estimates run 10-20x high), and `docs/LOG.md` for everything.

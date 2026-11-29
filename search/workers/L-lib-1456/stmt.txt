@@ -1,0 +1,30 @@
+letI : ∀ Q : Prop, Decidable Q := Classical.propDecidable
+let valid := fun (k : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) => PEqualNP.MetaComplexity.FanInTwo D ∧
+  PEqualNP.MetaComplexity.NestedCover.ReadsBack (k+2) D ∧ D.output < k+2+D.size
+let run := fun {k : Nat} (D : PEqualNP.CircuitLowerBounds.Circuit) (Y : Finset (Fin k)) =>
+  ((D.wires (List.ofFn (fun j : Fin k => decide (j ∈ Y)) ++ [false,true])).getD D.output false)
+let delay := fun (k c e : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
+  let times := D.gates.foldl (fun (ts : List Nat) g =>
+    let mx := g.inputs.foldl (fun v j => max v (ts.getD j 0)) 0
+    ts ++ [if g.op=PEqualNP.CircuitLowerBounds.GateOp.not then ((g.inputs.head?.map (fun j => ts.getD j 0)).getD 0)
+      else mx+(if g.op=PEqualNP.CircuitLowerBounds.GateOp.and then c else e)]) (List.replicate (k+2) 0)
+  times.getD D.output 0
+∀ (n k : Nat) (R : Fin n → Fin n → Prop) (S : Finset (Fin n)) (u v : Fin n → Nat),
+  (∀ i, R i i) → (∀ i j l, R i j → R j l → R i l) → (∀ i j, R i j → R j i → i=j) →
+  let ideal := fun (A : Finset (Fin n)) => ∀ i j, j ∈ A → R i j → i ∈ A
+  let p := fun i => 2^(u i)
+  let q := fun i => 2^(v i)
+  let mono := fun (g : Finset (Fin n) → Finset (Fin k)) => ∀ A B, ideal A → ideal B → A ⊆ B → g A ⊆ g B
+  let recovers := fun (g : Finset (Fin n) → Finset (Fin k)) (D : Fin n → PEqualNP.CircuitLowerBounds.Circuit) =>
+    (∀ i, valid k (D i)) ∧ ∀ A, ideal A → ∀ Y i, (Y \ g A).card < p i → (g A \ Y).card < q i →
+      run (D i) Y=decide (i ∈ A)
+  (∀ i ∈ S, 0 < u i ∧ 0 < v i) →
+  let fast := fun (D : Fin n → PEqualNP.CircuitLowerBounds.Circuit) => ∀ i ∈ S, delay k 1 1 (D i) ≤ u i+v i
+  let fit := ∃ g D, mono g ∧ recovers g D ∧ fast D
+  let baseWidth := Finset.univ.sum (fun i => p i+q i-1)
+  (∀ g D, mono g → recovers g D → fast D →
+    ∀ i ∈ S, ∀ A, ideal A → i ∉ A → ideal (insert i A) →
+      p i+q i ≤ (g (insert i A) \ g A).card) ∧
+  (fit → baseWidth+S.card ≤ k) ∧
+  (Finset.univ.sum (fun i => if i ∈ S then p i*q i else p i+q i-1) ≤ k → fit) ∧
+  ((∀ i ∈ S, u i=1 ∧ v i=1) → (fit ↔ baseWidth+S.card ≤ k))

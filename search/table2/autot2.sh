@@ -12,7 +12,7 @@ killrel
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs already"; exit 0; }
 echo "$(date -u +%T) $id T2 start" >> $LOG
 # generation runs outside the lock; witness search capped at 10 gates and 20 min
-cd $D; if [ -s $out ] && grep -q "^theorem PEqualNP.Outside.$NAME " $out; then echo "$(date -u +%T) $id T2 reusing generated file" >> $LOG; else timeout 1800 /home/ubuntu/pnp_hard/venv/bin/python gen_t2b.py $id $out --jobs 3 > $D/runs/$NAME.gen.log 2>&1 || { rel missing_lemma "gen_t2b failed or timed out ($(tail -1 $D/runs/$NAME.gen.log | cut -c1-80))"; exit 0; }; fi
+cd $D; if [ -s $out ] && grep -q "^theorem PEqualNP.Outside.$NAME " $out; then echo "$(date -u +%T) $id T2 reusing generated file" >> $LOG; else timeout 6000 /home/ubuntu/pnp_hard/venv/bin/python gen_t2b.py $id $out --jobs 3 --lo-timeout 1800 --sat-timeout 2400 > $D/runs/$NAME.gen.log 2>&1 || { rel missing_lemma "gen_t2b failed or timed out ($(tail -1 $D/runs/$NAME.gen.log | cut -c1-80))"; exit 0; }; fi
 echo "$(date -u +%T) $id T2 generated ($(grep -m1 'witness size' $D/runs/$NAME.gen.log | cut -c1-60))" >> $LOG
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs appeared"; exit 0; }
 exec 9>$F/autorep.lock; flock 9

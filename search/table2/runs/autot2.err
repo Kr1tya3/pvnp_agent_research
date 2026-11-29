@@ -1,0 +1,5 @@
+error: The following untracked working tree files would be overwritten by merge:
+	lean/PEqualNP/Outside/L_meta_54642.lean
+	lean/PEqualNP/Outside/L_meta_55532.lean
+Please move or remove them before you merge.
+Aborting
