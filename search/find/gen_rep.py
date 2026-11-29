@@ -15,10 +15,10 @@ else:
     for u in range(a):
         for v in range(b):
             assert run([int(i == u) for i in range(a)] + [int(j == v) for j in range(b)]) == (M >> (b * u + v)) & 1
-if KIND in ('MON', 'TWOLITM'): assert all(o in ('and', 'or') for o, _ in G)
+if KIND in ('MON', 'TWOLITM', 'MONRB'): assert all(o in ('and', 'or') for o, _ in G)
 NAME = ID.replace('-', '_'); ns = f'PEqualNP.Outside.{NAME}'
 gl = ', '.join(f'⟨GateOp.{o}, [{", ".join(map(str, ins))}]⟩' for o, ins in G)
-P = 'PEqualNP.MetaComplexity.Monotone2' if KIND in ('MON', 'TWOLITM') else 'PEqualNP.MetaComplexity.FanInTwo'
+P = 'PEqualNP.MetaComplexity.Monotone2' if KIND in ('MON', 'TWOLITM', 'MONRB') else 'PEqualNP.MetaComplexity.FanInTwo'
 src = f'''import PEqualNP.Defs
 
 namespace {ns}
@@ -35,6 +35,6 @@ theorem f1 : {P} c1 := by
 end {ns}
 
 theorem {ns} : {S} :=
-  ⟨{ns}.c1, {ns}.f1, by decide +kernel, by decide +kernel⟩
+  ⟨{ns}.c1, {ns}.f1, {'by decide +kernel, ' if KIND == 'MONRB' else ''}by decide +kernel, by decide +kernel⟩
 '''
 open(out, 'w').write(src)
