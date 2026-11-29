@@ -159,7 +159,7 @@ Along the way the agent learned some practical lessons: check for competing pull
 whole repository, not just the newest few hundred (the desk now receives about 1,800 an hour), and
 watch memory, because the 14-gate "Table 2" proofs need more than this machine has.
 
-## Update, 29 November: 50 merged in total
+## Update, 29 November: 53 merged in total
 
 Overnight five more proofs were merged.
 

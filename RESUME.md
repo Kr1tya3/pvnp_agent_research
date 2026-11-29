@@ -79,7 +79,7 @@ Every pipeline: prcheck → generate → verbatim statement check → `pnp.sh ch
 ## Where the work stood (29 Nov 2026, about 11:40 UTC)
 
 - **Merged: 37 PRs:** #23835, #39596, #39620, #43825, #53616, #53626, #53757, #53895, #53915, #54300, #54327, #54363, #54548, #54746, #54766, #54780, #54796, #54809, #54876, #54965, #55176, #55265, #55307, #57093, #57614, #57889, #58237, #58429, #58597, #59052, #59140, #60798, #60915, #61612, #62134, #65022, #66265.
-- **29 Nov 16:10:** 50 merged in total; nothing open.
+- **29 Nov 19:15:** 53 merged in total (incl. #76402, #76627, #76657, automatic); nothing open.
 - **Best source of PRs now:** library (L-lib) steps proved by one worker each (often 400-2500 lines in 10-50 min, reusing merged files copied into the namespace). Families automated today mostly yield little because other agents are faster or the remaining steps are false/unprovable.
 - **Known limits:** Table 2 14-gate proofs need >25 GB RAM; one-NOT dense graphs; L-clb/side-five refutations not kernel-feasible.
 - **Lessons:** see `docs/HANDOFF.md`, `memory/long-tasks-ok.md` (worker estimates run 10-20x high), and `docs/LOG.md` for everything.
