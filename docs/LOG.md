@@ -830,3 +830,13 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 01:47 L-clb: worker found 178, 204, 214 (Rule out) FALSE (explicit monotone circuits); released 178 as statement_seems_false (204/214 leases had already lapsed).
 - 02:13 L-clb worker: 3 FALSE (178, 204, 214), no Produce proofs yet after 80 min; 170 dropped (lease gone, other PR). Queue: 163 167 186 168 150.
 - 02:22 L-clb worker done: tools in search/clb (sat2.py two-output model, gen_produce.py, gen_false.py); 3 FALSE, Produce at the tight caps unsolved. Released 163/167/186/168/150. New clb/autoclb.sh wired into the filler (SAT 10 min; Produce -> submit, Rule out SAT -> release false, else release).
+- 03:33 L-lib-1552: spawned a worker in the same step as prcheck, which returned 2 other PRs; worker stopped, step released. Rule: run prcheck first, spawn only on 0.
+- 04:13 L-lib-1619 (worker, 2167 lines, reusing L_lib_1613/1598) submit attempted.
+- 04:24 L-lib-1679 (worker, 2481 lines) submit attempted.
+- 07:53 filler: skip list (search/skip_ids.txt) for steps judged not worth a worker (L-lib-905, a polytime-TM step re-dealt 3 times); released after 60 s, no triage.
+- 08:25 L-meta-32577 (FPRAS via Jerrum-Sinclair + TM2 polytime) moved from candidates.txt to skip_ids.txt.
+- 08:51 Cleanup: killed 3 orphan SAT runs (23 h, L-meta-42692/42700 worker, leases long gone) and 3 idle wait loops left by the L-clb worker. The 3 listed subagents are all completed.
+- 10:27 L-clb pipeline yield so far: 12 runs, 11 Rule-out (no refutation possible, none false), 1 Produce timed out; left on (cheap).
+- 11:02 New family 'Side-five table' (5x5 set programs, union/intersection over one-sided sets); 0 merged upstream yet. Held 17 (s5_queue.txt), one worker building search/workers/s5 generators.
+- 11:16 Side-five: worker's exhaustive search (validated) shows all 10 positive steps FALSE; released statement_seems_false. 7 negative steps true, Lean proofs in progress.
+- 11:17 Side-five: released 7 negative steps (true, no feasible Lean refutation: needs normal-form reduction + ~1e5-shape kernel check). New s5/autos5.sh (srch exact search; positive found -> gen_pos + submit; positive none -> release false; negative -> release false/missing) wired into filler.

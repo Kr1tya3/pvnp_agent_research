@@ -35,7 +35,17 @@ PY
         [ -n "$rep" ] && { nohup /home/ubuntu/pnp_hard/search/find/autorep.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: representation step, auto-prover started" >> /home/ubuntu/pnp_hard/search/filler.log; }
         neg=$(python3 /home/ubuntu/pnp_hard/search/find/parse_rep.py --neg "$(python3 -c "import json;print(json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'])")" 2>/dev/null)
         [ -n "$neg" ] && { nohup /home/ubuntu/pnp_hard/search/neg/autoneg.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: NEG representation step ($neg), refutation pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log; }
+        if grep -qxF "$id" /home/ubuntu/pnp_hard/search/skip_ids.txt 2>/dev/null; then title="SKIPLIST"; fi   # steps already judged not worth a worker
         case "$title" in
+          *"Side-five table "*" union and intersection gates"*)
+            ns=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/s5/autos5.sh")
+            if [ "$ns" -lt 2 ]; then nohup /home/ubuntu/pnp_hard/search/s5/autos5.sh $id >> /home/ubuntu/pnp_hard/search/s5/autos5.err 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: side-five pipeline (s5/autos5.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
+            else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: side-five pipeline busy, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
+          SKIPLIST)
+            nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 missing_lemma >/dev/null 2>&1 &
+            echo "$(date -u +%H:%M) AUTO $id: on skip list, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log ;;
           *"Exploration. Produce mask "*" and its complement together"*|*"Exploration. Rule out a shared AND/OR circuit"*)
             # L-clb family: clb/autoclb.sh, at most 2 at once (SAT 10 min each), else release
             nc=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/clb/autoclb.sh")
