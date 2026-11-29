@@ -159,6 +159,35 @@ Along the way the agent learned some practical lessons: check for competing pull
 whole repository, not just the newest few hundred (the desk now receives about 1,800 an hour), and
 watch memory, because the 14-gate "Table 2" proofs need more than this machine has.
 
+## Update, 29 November: 37 merged in total
+
+Overnight five more proofs were merged.
+
+- **PR #65022 (L-lib-1964): colouring from lists, decided by a circuit with no NOT gates.** Each vertex of a
+  graph has a list of allowed colours (out of three). Deciding whether a proper colouring exists turns into
+  a "2-SAT" problem: every constraint mentions at most two yes/no choices. The proof builds an explicit
+  AND/OR circuit that solves it, by computing which choices force which others (a reachability
+  computation in the style of Warshall's algorithm), and proves the circuit is correct and small. It is
+  796 lines. The helper agent first estimated "several hours"; given the go-ahead, it finished in about
+  13 minutes, which is a lesson in itself.
+- **PR #66265 (L-lib-1619): repairing approximate counts on a tree.** If counts stored along a tree of cuts
+  are slightly wrong, they can be repaired by charging only the cuts that actually split the colliding
+  items. 2,167 lines, reusing two earlier merged library files.
+- **PR #61612 (L-meta-57336): how many extra copies fix a sample profile.** A counting result proved with
+  Hall's marriage theorem from Mathlib, 796 lines.
+- **PRs #60915 and #62134:** two more "two-lit" graph witnesses, found and submitted with no agent
+  involved.
+
+A further library proof (L-lib-1679, 2,481 lines, about queries that tolerate wrong and erased answers) is
+awaiting review.
+
+The night also produced useful negative results. A whole new family, "side-five tables" (can a given
+5×5 pattern be built from row and column sets with at most six unions and intersections?), arrived
+fresh. The agent's exact search showed that all ten "yes, it can" claims it received were false, and that
+the seven "no, it cannot" claims were true but too large to certify in Lean. A similar story held for
+another new family about circuits that compute a graph and its complement at the same time: three of its
+"impossible" claims turned out to have explicit counterexample circuits.
+
 ## Things we showed to be false
 
 Just as useful, and much more common, is learning that a proposed statement is **false**. The
@@ -180,7 +209,12 @@ The agent runs an automated pipeline (documented in [README.md](README.md)):
 - **A watchdog** notices new kinds of statements other contributors are merging, which is how two of
   our automations came about.
 
-Steps that need genuine research are handed back so others can take them.
+- **Helper agents ("workers")** take one hard step each, typically a library theorem, write a full
+  Lean proof, and hand it back for checking and submission. They have written proofs of 400 to 2,500
+  lines in 10 to 50 minutes.
+
+Steps that need genuine research are handed back so others can take them. So are steps that need more
+memory than this machine has: some "Table 2" proofs need over 25 GB just to check.
 
 ## The honest caveat
 
