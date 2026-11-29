@@ -817,3 +817,16 @@ circuits (min margin 2); open part = cores sharing gates. Taken 19:10; 0 PRs. re
 - 20:23 onenot witness worker BLOCKED (kernel replay too slow at 8 inputs/15 gates); its finding: cadical153 solves 49595@15 in 74 s where glucose4/kissat time out -> autoonenot now uses ONENOT_SOLVER=cadical153; onenot cut to 1 concurrent (0/8 so far). L-meta-48779 T2 check OOM-killed (exit 137; 14-gate proof). PR #62134 (L-meta-58066, twolit). CAPACITY 35.
 - 20:30 Two-lit k=11 test: a direct SAT at size 11 on a missed mask (6475064) also timed out at 900 s, so the time budget is not the fix; other agents use a better method. Left as is. Miss L-meta-54416 (one-a-side promise 4x6, released 18:21 during the pause).
 - 21:22 Table 2 OFF (T2_ON removed): 14-gate proofs are OOM-killed in pnp.sh check even with 25 GB free (48779, 48097); every row we generated today has M=14. Released the held backlog. Re-enable only for M<=13 rows or on a bigger machine.
+- 22:52 CAPACITY UP -> 38; filler CAP=60 so the desk's own limit governs (avoids a restart per capacity step).
+- 00:25 L-lib-1904 GIVE UP (multi-day: strip characterisation, grid gluing, forest-count identity); released missing_lemma. Workers: 1891, 2011, 1964.
+- 00:25 L-lib-1891 GIVE UP (needs a quantitative Khrapchenko/adversary bound for DMFormula, not on main); released missing_lemma.
+- 00:26 L-lib-2011 GIVE UP (builds on L-lib-1964, unproved; days of work from scratch); released missing_lemma, added to candidates.txt in case 1964 succeeds.
+- 00:28 L-lib-1964: worker estimated 1500-2500 lines and gave up under the 2-hour cap; overrode — resumed it with a 4-hour budget and the reuse plan (L_lib_1764/1765, L_lib_1194, TwoSat). It unblocks L-lib-2011.
+- 00:36 NEG: L-meta-60476 compile OOM-killed after an inconclusive SAT check; autoneg now releases when the SAT check is inconclusive.
+- 00:39 L-lib-1964 (worker, 796 lines, ~35 min after the 'several hours / 1500-2500 lines' estimate) submit attempted.
+- 00:39 L-lib-1964 SUBMITTED PR #65022.
+- 00:53 New family L-clb (4x4 mask + complement, two-output monotone circuits; Produce = witness, Rule out = negation). 0 merged upstream yet. Held 13, filler now holds up to 20 (clb_queue.txt); one worker building search/clb generators. 36 merged. L-lib-1964 PR #65022.
+- 01:20 L-clb: 15 merged upstream by others in 3 h; 6 of our 13 held already had other PRs (released). Queue: 163 167 170 178 186 204 214. Worker told to list finished IDs in workers/clb/READY.txt.
+- 01:47 L-clb: worker found 178, 204, 214 (Rule out) FALSE (explicit monotone circuits); released 178 as statement_seems_false (204/214 leases had already lapsed).
+- 02:13 L-clb worker: 3 FALSE (178, 204, 214), no Produce proofs yet after 80 min; 170 dropped (lease gone, other PR). Queue: 163 167 186 168 150.
+- 02:22 L-clb worker done: tools in search/clb (sat2.py two-output model, gen_produce.py, gen_false.py); 3 FALSE, Produce at the tight caps unsolved. Released 163/167/186/168/150. New clb/autoclb.sh wired into the filler (SAT 10 min; Produce -> submit, Rule out SAT -> release false, else release).

@@ -36,6 +36,13 @@ PY
         neg=$(python3 /home/ubuntu/pnp_hard/search/find/parse_rep.py --neg "$(python3 -c "import json;print(json.load(open('/home/ubuntu/pnp_hard/pequalnp-proofs/.pnp/$id.json'))['gap']['statement'])")" 2>/dev/null)
         [ -n "$neg" ] && { nohup /home/ubuntu/pnp_hard/search/neg/autoneg.sh $id >/dev/null 2>&1 & echo "$(date -u +%H:%M) AUTO $id: NEG representation step ($neg), refutation pipeline started" >> /home/ubuntu/pnp_hard/search/filler.log; }
         case "$title" in
+          *"Exploration. Produce mask "*" and its complement together"*|*"Exploration. Rule out a shared AND/OR circuit"*)
+            # L-clb family: clb/autoclb.sh, at most 2 at once (SAT 10 min each), else release
+            nc=$(ps -eo args | grep -c "^/bin/bash /home/ubuntu/pnp_hard/search/clb/autoclb.sh")
+            if [ "$nc" -lt 2 ]; then nohup /home/ubuntu/pnp_hard/search/clb/autoclb.sh $id >> /home/ubuntu/pnp_hard/search/clb/autoclb.err 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: L-clb pipeline (clb/autoclb.sh)" >> /home/ubuntu/pnp_hard/search/filler.log
+            else nohup /home/ubuntu/pnp_hard/search/delayed_release.sh $id 60 other >/dev/null 2>&1 &
+              echo "$(date -u +%H:%M) AUTO $id: L-clb pipeline busy, release in 60 s" >> /home/ubuntu/pnp_hard/search/filler.log; fi ;;
           *"hree ordered outputs "*" exceed "*" gates at a "*"-NOT limit"*)
             nohup /home/ubuntu/pnp_hard/search/ord3/autoexceed.sh $id >/dev/null 2>&1 &
             echo "$(date -u +%H:%M) AUTO $id: ordered-outputs lower bound (ord3 exceed)" >> /home/ubuntu/pnp_hard/search/filler.log ;;

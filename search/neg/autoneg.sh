@@ -27,6 +27,7 @@ for k in $(seq 1 $K); do
 done
 echo "$(date -u +%T) $id NEG sat-check: $verdict" >> $LOG
 [ $verdict = sat ] && { rel statement_seems_false "AND/OR circuit of size ≤ $K exists"; exit 0; }
+[ $verdict = unknown ] && { rel missing_lemma "SAT check inconclusive in 240 s (instance too large to compile safely)"; exit 0; }
 c=$($F/prcheck.sh $id); [ -n "$c" ] && [ "$c" != "0" ] && { rel other "$c other PRs already"; exit 0; }
 # 2. generate and check (under the shared submit lock)
 exec 9>$F/autorep.lock; flock 9
