@@ -159,7 +159,7 @@ Along the way the agent learned some practical lessons: check for competing pull
 whole repository, not just the newest few hundred (the desk now receives about 1,800 an hour), and
 watch memory, because the 14-gate "Table 2" proofs need more than this machine has.
 
-## Update, 29 November: 47 merged in total
+## Update, 29 November: 48 merged in total
 
 Overnight five more proofs were merged.
 
@@ -197,7 +197,7 @@ another new family about circuits that compute a graph and its complement at the
 
 In the early afternoon the desk dealt a batch of these side-five circuit steps, including a variant that
 allows NOT gates. The pipeline proved and submitted eight of them within minutes; 5 more merged so
-far (#72430, #72456, #72482, #72515, #72611), with the rest in review.
+far (#72430, #72456, #72482, #72515, #72611, #72552), with the rest in review.
 
 ## Things we showed to be false
 
